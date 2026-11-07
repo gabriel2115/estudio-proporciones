@@ -374,7 +374,7 @@ input[type="range"] {
   <header class="cabecera">
     <div>
       <h1>Estudio de proporciones</h1>
-      <p class="version">v0.5 · todo se mide en ruedas</p>
+      <p class="version">v0.5.1 · todo se mide en ruedas</p>
     </div>
     <nav class="tipologias" id="tipologias" aria-label="Tipología de vehículo"></nav>
   </header>
@@ -933,14 +933,18 @@ function crearModelo(a) {
 
 // Convierte el modelo al formato OBJ, un archivo de texto que abren Blender y Rhino.
 // Las líneas v guardan vértices y las líneas f guardan caras.
+// El OBJ no guarda unidades: Blender lee cada número como metros.
+// Por eso el modelo, que la app calcula en mm, se escribe en metros (mm / 1000).
 function aOBJ(partes, nombreAuto) {
-  const lineas = ['# Estudio de proporciones', `# Auto: ${nombreAuto}`, '# Unidades: milimetros', ''];
+  const lineas = ['# Estudio de proporciones', `# Auto: ${nombreAuto}`,
+    '# Unidades: metros (1 = 1 m). En Rhino con documento en mm, escalar por 1000.', ''];
   let total = 0;
   partes.forEach((parte) => {
     const indice = new Map(), mapa = [];
     lineas.push(`o ${parte.nombre}`);
     parte.vertices.forEach((q, i) => {
-      const clave = q.map((n) => n.toFixed(1)).join(' ');
+      // Se redondea primero a 0,1 mm (así se unen los puntos repetidos) y luego se pasa a metros
+      const clave = q.map((n) => (Number(n.toFixed(1)) / 1000).toFixed(4)).join(' ');
       if (!indice.has(clave)) {
         indice.set(clave, ++total);
         lineas.push('v ' + clave);
