@@ -16,15 +16,16 @@
    Los colores son "variables": se definen una vez y se reutilizan.
    ========================================================== */
 :root {
-  --papel: #e9ecea;
-  --plano: #f6f7f5;
-  --tinta: #171c1e;
-  --tinta-suave: #4f5a5e;
-  --linea: #c6cdcb;
-  --carroceria: #c9d0d1;
-  --neumatico: #23292b;
-  --llanta: #9fa9ac;
-  --medida: #b3470e;
+  /* Paleta "plano técnico azul" (v0.6) */
+  --papel: #eef2f6;
+  --plano: #fafcfe;
+  --tinta: #14202c;
+  --tinta-suave: #4a5868;
+  --linea: #c2ccd8;
+  --carroceria: #c3ccd6;
+  --neumatico: #1d2733;
+  --llanta: #93a1b0;
+  --medida: #1f5fbf;
   --sobre-medida: #ffffff;
   --titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
   --texto: "IBM Plex Sans", system-ui, sans-serif;
@@ -32,15 +33,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --papel: #12171a; --plano: #1a2124; --tinta: #e8eceb; --tinta-suave: #a3afb2;
-    --linea: #364145; --carroceria: #4a5659; --neumatico: #0a0d0e; --llanta: #7c888b;
-    --medida: #f08a4b; --sobre-medida: #1a1208; color-scheme: dark;
+    --papel: #0f151c; --plano: #16202a; --tinta: #e6edf4; --tinta-suave: #9fb0c2;
+    --linea: #2f3d4d; --carroceria: #4a5867; --neumatico: #080b0f; --llanta: #7a8899;
+    --medida: #6ea8ff; --sobre-medida: #0a1424; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --papel: #12171a; --plano: #1a2124; --tinta: #e8eceb; --tinta-suave: #a3afb2;
-  --linea: #364145; --carroceria: #4a5659; --neumatico: #0a0d0e; --llanta: #7c888b;
-  --medida: #f08a4b; --sobre-medida: #1a1208; color-scheme: dark;
+  --papel: #0f151c; --plano: #16202a; --tinta: #e6edf4; --tinta-suave: #9fb0c2;
+  --linea: #2f3d4d; --carroceria: #4a5867; --neumatico: #080b0f; --llanta: #7a8899;
+  --medida: #6ea8ff; --sobre-medida: #0a1424; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -374,7 +375,7 @@ input[type="range"] {
   <header class="cabecera">
     <div>
       <h1>Estudio de proporciones</h1>
-      <p class="version">v0.5.1 · todo se mide en ruedas</p>
+      <p class="version">v0.6 · todo se mide en ruedas</p>
     </div>
     <nav class="tipologias" id="tipologias" aria-label="Tipología de vehículo"></nav>
   </header>
@@ -1049,7 +1050,7 @@ function iniciarVisor() {
   visor.orto = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   visor.persp = new THREE.PerspectiveCamera(ANGULO_PERSPECTIVA, 16 / 9, 0.1, 100);
   visor.camara = visor.orto;
-  visor.escena.add(new THREE.HemisphereLight(0xffffff, 0x77807f, 0.62));
+  visor.escena.add(new THREE.HemisphereLight(0xffffff, 0x77808c, 0.62));
   const sol = new THREE.DirectionalLight(0xffffff, 0.42);
   sol.position.set(-3, 5, 4);
   visor.escena.add(sol);
@@ -1077,7 +1078,7 @@ function mostrarModelo(partes, a) {
   limpiar(visor.suelo);
 
   const colores = {
-    cuerpo: colorCSS('--carroceria'), goma: new THREE.Color(0x23292b), llanta: colorCSS('--llanta')
+    cuerpo: colorCSS('--carroceria'), goma: colorCSS('--neumatico'), llanta: colorCSS('--llanta')
   };
   const largo = a.volDel + a.ejes + a.volTras, D = diametro(a), metro = 0.001;
 
