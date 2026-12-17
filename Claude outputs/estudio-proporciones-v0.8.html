@@ -1,0 +1,2602 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}</style></head><body>
+<meta charset="utf-8">
+<title>Stance · Estudio de proporciones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Futura es comercial: se usa si el computador la tiene; si no, Jost, su versión libre -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+
+<style>
+/* ==========================================================
+   CSS: la apariencia de la página.
+   Concepto: una lámina de package drawing. Perfil y frente
+   comparten escala y línea de suelo, como en un plano técnico.
+   Los colores son "variables": se definen una vez y se reutilizan.
+   ========================================================== */
+:root {
+  /* Paleta verde salvia y crema. Base elegida por Gabriel: #4D694E y #FFF3D5 */
+  --papel: #FFF3D5;         /* crema: fondo */
+  --plano: #FFFAEB;         /* crema más claro: paneles y dibujos */
+  --tinta: #1F2A20;         /* verde casi negro: texto */
+  --tinta-suave: #56654F;   /* verde grisáceo: textos secundarios */
+  --linea: #DCCFAE;         /* crema tostado: bordes */
+  --carroceria: #C9C6AE;    /* gris verdoso cálido: el auto */
+  --neumatico: #232B24;
+  --llanta: #9AA393;
+  --medida: #4D694E;        /* verde salvia: medidas y lo que se mueve */
+  --sobre-medida: #FFF3D5;
+  --resalte: #E3792F;       /* naranja: líneas y detalles para mover la silueta */
+  --acierto: #3F7A47;       /* verde: respuesta correcta */
+  --error: #B23A2B;         /* rojo: respuesta incorrecta */
+  --sobre-color: #FFF3D5;   /* texto sobre verde o rojo */
+  --sobre-resalte: #1F2A20; /* texto sobre el naranja */
+  /* Tipografía: Futura en todo (con Jost como reemplazo libre) */
+  --titulo: Futura, "Futura PT", "Futura Std", Jost, "Century Gothic", sans-serif;
+  --texto: Futura, "Futura PT", "Futura Std", Jost, "Century Gothic", sans-serif;
+  --numero: Futura, "Futura PT", "Futura Std", Jost, "Century Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --papel: #171E18; --plano: #1F2820; --tinta: #FFF3D5; --tinta-suave: #C2C3A6;
+    --linea: #37443A; --carroceria: #566354; --neumatico: #0B0F0C; --llanta: #808C7D;
+    --medida: #A9C79F; --sobre-medida: #171E18; --resalte: #E3792F; --sobre-resalte: #171E18; --acierto: #3F7A47; --error: #B23A2B; --sobre-color: #FFF3D5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papel: #171E18; --plano: #1F2820; --tinta: #FFF3D5; --tinta-suave: #C2C3A6;
+  --linea: #37443A; --carroceria: #566354; --neumatico: #0B0F0C; --llanta: #808C7D;
+  --medida: #A9C79F; --sobre-medida: #171E18; --resalte: #E3792F; --sobre-resalte: #171E18; --acierto: #3F7A47; --error: #B23A2B; --sobre-color: #FFF3D5; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* lo oculto queda oculto aunque otra regla diga display */
+body {
+  font-variant-numeric: tabular-nums;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 15px/1.45 var(--texto);
+}
+.lamina {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Encabezado */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+h1 {
+  margin: 0;
+  font: 600 clamp(30px, 4vw, 42px)/1 var(--titulo);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.version { font: 400 13px var(--numero); color: var(--tinta-suave); margin: 4px 0 0; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.tipologias { display: flex; flex-wrap: wrap; gap: 6px; }
+/* El selector de modo es un par de botones unidos */
+.modo { gap: 0; }
+.modo button { padding: 0 14px; }
+.modo button:first-child { border-radius: 4px 0 0 4px; }
+.modo button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.tipologias button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--plano);
+  color: var(--tinta);
+  font: 500 14px var(--texto);
+  cursor: pointer;
+}
+.tipologias button[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--plano);
+}
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--medida);
+  outline-offset: 2px;
+}
+
+/* Distribución: lámina a la izquierda, controles a la derecha */
+.estudio { display: flex; flex-direction: column; gap: 16px; }
+.columna { display: contents; }
+.vistas { display: contents; }
+
+.vista {
+  background: var(--plano);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  min-width: 0;
+  margin: 0;
+}
+.vista figcaption {
+  padding: 8px 12px 0;
+  font: 600 14px var(--titulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.vista svg { display: block; width: 100%; height: auto; }
+.perfil {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+}
+
+/* Resumen de medidas */
+.medidas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.medida { background: var(--plano); padding: 10px 12px; min-width: 0; }
+.medida span { display: block; font-size: 13px; color: var(--tinta-suave); }
+.medida strong {
+  display: block;
+  font: 500 20px var(--numero);
+  font-variant-numeric: tabular-nums;
+}
+
+.nota { margin: 0; font-size: 14px; color: var(--tinta-suave); max-width: 72ch; }
+.nota b { color: var(--tinta); font-weight: 600; }
+
+/* Panel de controles */
+.panel {
+  background: var(--plano);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.panel h2 {
+  margin: 4px 0 0;
+  font: 600 19px/1.1 var(--titulo);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.panel h2:first-child { margin-top: 0; }
+.control { display: flex; flex-direction: column; gap: 2px; }
+.control .fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.control label { font-weight: 500; min-width: 0; }
+.control output {
+  font: 500 14px var(--numero);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.control small { color: var(--tinta-suave); font: 400 12.5px var(--numero); }
+input[type="range"] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--medida);
+}
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.interruptor input { width: 18px; height: 18px; accent-color: var(--medida); }
+.volver {
+  min-height: 44px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tinta);
+  font: 500 14px var(--texto);
+  cursor: pointer;
+}
+
+/* Botón Compilar y resultado */
+.compilar {
+  min-height: 48px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--medida);
+  color: var(--sobre-medida);
+  font: 600 20px var(--titulo);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.resultado {
+  background: var(--plano);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.resultado-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.resultado h2 { margin: 0; font: 600 24px/1.1 var(--titulo); letter-spacing: 0.02em; }
+.resultado p { margin: 2px 0 0; font-size: 14px; color: var(--tinta-suave); }
+.resultado .aviso { color: var(--medida); font-weight: 600; }
+.descargar {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tinta);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--tinta);
+  font: 500 14px var(--texto);
+  cursor: pointer;
+}
+.resultado-vistas { display: grid; grid-template-columns: minmax(0, 840fr) minmax(0, 360fr); gap: 12px; align-items: start; }
+.resultado figure { margin: 0; min-width: 0; }
+.resultado figcaption {
+  margin-bottom: 4px;
+  font: 600 14px var(--titulo);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+.resultado-vistas svg { display: block; width: 100%; height: auto; border: 1px solid var(--linea); }
+#visor-3d {
+  height: clamp(300px, 46vw, 520px);
+  border: 1px solid var(--linea);
+  cursor: grab;
+  touch-action: none;
+}
+#visor-3d:active { cursor: grabbing; }
+
+/* Cubo de vistas */
+.visor-marco { position: relative; }
+.cubo-escena { position: absolute; top: 20px; right: 20px; width: 77px; height: 77px; perspective: 720px; }
+.cubo {
+  position: relative;
+  width: 77px;
+  height: 77px;
+  transform-style: preserve-3d;
+}
+.cara {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: 21px 1fr 21px;
+  grid-template-rows: 21px 1fr 21px;
+  background: var(--plano);
+  box-shadow: inset 0 0 0 1px var(--tinta-suave);
+}
+.cara button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cara button.activa { background: var(--medida); outline: none; }
+.cara-nombre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--tinta);
+  font: 600 10px var(--titulo);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+.cara:has(button:nth-child(5).activa) .cara-nombre { color: var(--sobre-medida); }
+.proyeccion {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+}
+.proyeccion button {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--linea);
+  background: var(--plano);
+  color: var(--tinta);
+  font: 500 13px var(--texto);
+  cursor: pointer;
+}
+.proyeccion button:first-child { border-radius: 4px 0 0 4px; }
+.proyeccion button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+.proyeccion button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--plano); }
+.vista-inicio {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--plano);
+  color: var(--tinta);
+  font: 500 13px var(--texto);
+  cursor: pointer;
+}
+#visor-3d canvas { display: block; width: 100%; height: 100%; }
+.sin-3d { padding: 16px; color: var(--tinta-suave); }
+
+/* Dibujo */
+.cota-trocha { fill: none; stroke: var(--medida); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.techo-plano { fill: none; stroke: var(--tinta-suave); stroke-width: 1.2; }
+.suelo { stroke: var(--tinta-suave); stroke-width: 1.5; }
+.cuerpo { fill: var(--carroceria); stroke: var(--tinta); stroke-width: 2; stroke-linejoin: round; }
+.goma { fill: var(--neumatico); stroke: var(--tinta-suave); stroke-width: 1; }
+.llanta { fill: var(--llanta); }
+.guia { fill: none; stroke: var(--medida); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.cota { stroke: var(--tinta-suave); stroke-width: 1.2; fill: none; }
+.valor { fill: var(--tinta); font: 500 15px var(--numero); text-anchor: middle; }
+.rotulo { fill: var(--tinta-suave); font: 400 13px var(--texto); text-anchor: middle; }
+.ruedas-texto { fill: var(--medida); font: 500 15px var(--numero); text-anchor: middle; }
+
+/* Pantallas: inicio, modo libre y modo prueba.
+   El atributo data-pantalla de <body> decide qué partes se ven. */
+body[data-pantalla="inicio"] .estudio,
+body[data-pantalla="inicio"] .marca,
+body[data-pantalla="inicio"] #ir-inicio,
+body:not([data-pantalla="libre"]) .solo-libre,
+body:not([data-pantalla="prueba"]) .solo-prueba,
+body:not([data-pantalla="inicio"]) .portada { display: none !important; }
+body[data-fase="final"] .estudio { display: none !important; }
+body:not([data-fase="final"]) .final { display: none !important; }
+
+.ir-inicio {
+  min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center;
+  border: 1px solid var(--linea); border-radius: 4px; background: transparent;
+  color: var(--tinta); font: 500 14px var(--texto); text-decoration: none;
+}
+
+/* Portada, inspirada en KernType: una silueta gigante entre dos líneas guía */
+body[data-pantalla="inicio"] .cabecera { display: none; }
+.portada {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  background: var(--papel);
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+           max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.portada-barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.portada-barra h1 {
+  grid-column: 2;
+  font: 700 clamp(20px, 2.6vw, 30px)/1 var(--titulo);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.portada-version { font: 400 12px var(--numero); color: var(--tinta-suave); }
+.portada-barra .modo { justify-self: end; }
+.portada-barra .modo button { min-height: 36px; font-size: 13px; padding: 0 10px; }
+.portada-centro { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; min-height: 0; }
+#portada-auto {
+  display: block;
+  width: min(100%, 1180px);
+  max-height: 62vh;
+  overflow: visible;
+  transition: opacity 0.35s ease;
+}
+#portada-auto.cambiando { opacity: 0; }
+#portada-auto .suelo, #portada-auto .guia, #portada-auto .ruedas-texto { display: none; }
+#portada-auto .cuerpo { fill: var(--tinta); stroke: none; }
+#portada-auto .goma { fill: var(--tinta); stroke: var(--papel); stroke-width: 7; }
+#portada-auto .llanta { fill: var(--papel); }
+#portada-auto .linea-guia { stroke: var(--linea); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#portada-auto .franja { fill: var(--tinta-suave); opacity: 0.22; }
+#portada-auto .tirador { fill: var(--resalte); opacity: 0.9; cursor: ew-resize; touch-action: none; }
+#portada-auto .tirador:focus-visible { outline: none; stroke: var(--tinta); stroke-width: 4; }
+.portada-ayuda { margin: 0; font-size: 14px; color: var(--tinta-suave); text-align: center; }
+.portada-pie { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; }
+.portada-datos { margin: 0; display: grid; gap: 4px; font-size: 13px; }
+.portada-datos div { display: grid; grid-template-columns: 82px minmax(0, auto); align-items: baseline; }
+.portada-datos dd.sin-dato { font-weight: 400; color: var(--tinta-suave); }
+.portada-datos dt { color: var(--tinta-suave); }
+.portada-datos dd { margin: 0; justify-self: start; border-bottom: 1px solid var(--linea); font-weight: 600; }
+.portada-datos button {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.portada-modos { display: flex; flex-wrap: wrap; gap: 8px; }
+.portada-modos a {
+  min-height: 56px; padding: 0 26px; display: inline-flex; align-items: center;
+  border-radius: 4px; text-decoration: none;
+  font: 500 clamp(22px, 2.6vw, 30px)/1 var(--titulo); letter-spacing: 0.03em;
+  background: var(--plano); color: var(--tinta); border: 1px solid var(--linea);
+}
+.portada-modos a:last-child { background: var(--medida); border-color: var(--medida); color: var(--sobre-medida); }
+.portada-modos a:hover { filter: brightness(1.08); }
+
+@media (max-width: 640px) {
+  .portada-barra { grid-template-columns: 1fr auto; }
+  .portada-barra h1 { grid-column: 1; grid-row: 1; text-align: left; letter-spacing: 0.18em; }
+  .portada-version { display: none; }
+  .portada-pie { flex-direction: column; align-items: stretch; }
+  .portada-modos { display: grid; grid-template-columns: 1fr 1fr; }
+  .portada-modos a { justify-content: center; padding: 0 10px; }
+}
+
+/* Partes que se pueden tomar: invisibles hasta pasar el mouse */
+.tirador-g { cursor: grab; touch-action: none; outline: none; }
+.tirador-g.eje-x { cursor: ew-resize; }
+.tirador-g.eje-y { cursor: ns-resize; }
+.tirador-g .linea-toque { fill: none; stroke: transparent; pointer-events: stroke; stroke-linecap: round; stroke-linejoin: round; }
+.tirador-g.cerrado .linea-toque { fill: transparent; pointer-events: all; }
+.tirador-g .linea-visible {
+  fill: none; stroke: var(--resalte); stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; pointer-events: none; transition: opacity 0.12s;
+}
+/* Capa encima del dibujo con la línea resaltada: aparece y desaparece difuminándose */
+.capa-resalte { position: absolute; pointer-events: none; overflow: visible; z-index: 5; }
+.capa-resalte path {
+  fill: none; stroke: var(--resalte); stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; filter: blur(4px);
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+.capa-resalte.visible path { opacity: 1; filter: blur(0); transition-duration: 0.22s; }
+@media (prefers-reduced-motion: reduce) { .capa-resalte path { filter: none; } }
+
+/* Nombre de la parte: aparece y desaparece difuminándose */
+.vista:not(.perfil) { position: relative; }   /* el perfil ya es sticky o relative */
+.etiqueta-parte {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--resalte);
+  border: 1px solid var(--resalte);
+  color: var(--sobre-resalte);
+  font: 600 13px var(--texto);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate(-50%, calc(-100% - 10px)) scale(0.96);
+  transition: opacity 0.35s ease, filter 0.35s ease, transform 0.35s ease;
+}
+.etiqueta-parte.visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate(-50%, calc(-100% - 14px)) scale(1);
+  transition-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .etiqueta-parte { filter: none; transform: translate(-50%, calc(-100% - 14px)); }
+}
+/* En pantallas táctiles no hay "pasar el mouse": las partes se ven suaves siempre */
+@media (hover: none) { .tirador-g .linea-visible { opacity: 0.35; } }
+.resultado-vistas .tirador-g, .referencia .tirador-g { display: none; }
+.pista { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--tinta-suave); }
+.punto-muestra { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--resalte); }
+.ajuste-fino { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.ajuste-fino summary {
+  min-height: 44px; display: flex; align-items: center; cursor: pointer;
+  font: 600 19px var(--titulo); letter-spacing: 0.04em; text-transform: uppercase;
+}
+.ajuste-fino summary { list-style: none; justify-content: space-between; }
+.ajuste-fino summary::-webkit-details-marker { display: none; }
+.ajuste-fino summary::after { content: "+"; font: 400 24px var(--texto); color: var(--tinta-suave); }
+.ajuste-fino[open] summary::after { content: "−"; }
+.ajuste-contenido { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
+
+/* Ventana "¿qué auto era?" */
+.ventana-fondo {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(23, 30, 24, 0.55);
+  animation: aparecer 0.3s ease;
+}
+.ventana {
+  width: min(100%, 560px);
+  background: var(--plano); color: var(--tinta);
+  border: 1px solid var(--linea); border-radius: 6px;
+  padding: 22px 22px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: subir 0.35s ease;
+}
+.ventana-felicita { margin: 0; font: 600 34px/1 var(--titulo); color: var(--medida); }
+.ventana-puntaje { margin: 0; color: var(--tinta-suave); }
+.ventana h2 { margin: 8px 0 2px; font: 600 20px var(--titulo); }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opciones button {
+  min-height: 64px; padding: 10px 12px;
+  border: 1px solid var(--linea); border-radius: 6px;
+  background: var(--papel); color: var(--tinta);
+  font: 500 15px/1.25 var(--texto); text-align: left; cursor: pointer;
+  /* el color cambia con un difuminado */
+  transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease;
+}
+.opciones button:hover:not(:disabled) { border-color: var(--medida); }
+.opciones button:disabled { cursor: default; }
+.opciones button.correcta {
+  background: var(--acierto); border-color: var(--acierto); color: var(--sobre-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acierto) 25%, transparent), 0 0 22px color-mix(in srgb, var(--acierto) 45%, transparent);
+}
+.opciones button.incorrecta {
+  background: var(--error); border-color: var(--error); color: var(--sobre-color);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--error) 35%, transparent);
+}
+.opciones button.elegida { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.ventana-resultado { margin: 4px 0 0; min-height: 1.4em; font-weight: 600; }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes subir { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .ventana-fondo, .ventana { animation: none; }
+  .opciones button { transition: none; }
+}
+@media (max-width: 480px) { .opciones { grid-template-columns: minmax(0, 1fr); } }
+
+/* Modo prueba: solo vista de perfil */
+body[data-pantalla="prueba"] .vista.frente,
+body[data-pantalla="prueba"] .vista.superior,
+body[data-pantalla="prueba"] .referencia figure:last-child { display: none; }
+body[data-pantalla="prueba"] .medidas { align-self: start; }
+/* La referencia mide lo mismo que el perfil del estudiante: mismas columnas que las vistas */
+@media (min-width: 980px) { body[data-pantalla="prueba"] .referencia { gap: 16px; } }
+@media (max-width: 979px) { body[data-pantalla="prueba"] .referencia { grid-template-columns: minmax(0, 1fr); } }
+
+/* Modo prueba */
+.prueba-barra {
+  background: var(--plano); border: 1px solid var(--linea); border-radius: 4px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.prueba-barra h2 { margin: 0; font: 600 24px/1.1 var(--titulo); letter-spacing: 0.02em; }
+.prueba-barra p { margin: 0; font-size: 14px; color: var(--tinta-suave); max-width: 72ch; }
+.ronda { font: 500 13px var(--numero); color: var(--medida); }
+.referencia { display: grid; grid-template-columns: minmax(0, 840fr) minmax(0, 360fr); gap: 12px; }
+.referencia figure { margin: 0; min-width: 0; }
+.referencia figcaption, .revision h3 {
+  margin: 0 0 4px; font: 600 14px var(--titulo); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--tinta-suave);
+}
+.referencia svg { display: block; width: 100%; max-width: 100%; height: auto; border: 1px dashed var(--tinta-suave); background: var(--papel); }
+.revision { display: flex; flex-direction: column; gap: 8px; }
+.revision .auto-real { font-size: 15px; color: var(--tinta); }
+.tabla-puntaje { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla-puntaje th, .tabla-puntaje td { padding: 6px 8px; border-bottom: 1px solid var(--linea); text-align: right; }
+.tabla-puntaje th:first-child, .tabla-puntaje td:first-child { text-align: left; }
+.tabla-puntaje td { font-family: var(--numero); font-variant-numeric: tabular-nums; }
+.tabla-puntaje td:first-child { font-family: var(--texto); }
+.tabla-puntaje th { font-weight: 500; color: var(--tinta-suave); }
+.puntaje-grande { font: 600 44px/1 var(--titulo); color: var(--medida); }
+.final {
+  background: var(--plano); border: 1px solid var(--linea); border-radius: 4px;
+  padding: 20px; display: flex; flex-direction: column; gap: 14px; max-width: 760px;
+}
+.final h2 { margin: 0; font: 600 32px/1 var(--titulo); }
+.final p { margin: 0; color: var(--tinta-suave); }
+.final .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.final .botones > * { padding: 0 18px; }
+.panel input[type="range"]:disabled { opacity: 0.45; }
+
+/* Pantallas angostas: textos más grandes en el perfil y frente más contenido */
+@media (max-width: 979px) {
+  .perfil .valor, .perfil .ruedas-texto, .superior .valor { font-size: 28px; }
+  .perfil .rotulo, .superior .rotulo { display: none; }
+  .frente svg { max-width: 260px; margin: 0 auto; }
+  .panel { order: 1; }
+  .cubo-escena { top: 18px; right: 14px; transform: scale(0.72); transform-origin: top right; }
+  .resultado { order: 2; scroll-margin-top: 215px; }
+  .resultado-vistas { grid-template-columns: minmax(0, 1fr); }
+  .resultado-vistas figure:last-child svg { max-width: 260px; }
+  .referencia { gap: 6px; }
+  .referencia figcaption { font-size: 12px; letter-spacing: 0.04em; }
+}
+
+/* Pantallas anchas: dos columnas */
+@media (min-width: 980px) {
+  .estudio { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .columna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  /* El ancho de cada vista es proporcional a su dibujo: así comparten escala */
+  .vistas { display: grid; grid-template-columns: minmax(0, 840fr) minmax(0, 360fr); gap: 16px; align-items: stretch; }
+  .perfil { position: relative; }
+  .medidas { align-content: start; grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<main class="lamina">
+  <header class="cabecera">
+    <div class="marca">
+      <h1>Stance</h1>
+      <p class="version">v0.8 · estudio de proporciones · todo se mide en ruedas</p>
+    </div>
+    <div class="acciones">
+      <a class="ir-inicio" id="ir-inicio" href="#">← Inicio</a>
+      <nav class="tipologias solo-libre" id="tipologias" aria-label="Tipología de vehículo"></nav>
+      <!-- Selector de modo: claro u oscuro -->
+      <div class="tipologias modo" id="modo" role="group" aria-label="Modo de color">
+        <button type="button" data-tema="light">Claro</button>
+        <button type="button" data-tema="dark">Oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PORTADA: inspirada en KernType (type.method.ac). La silueta del auto
+       ocupa el lugar de las letras grandes. -->
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div class="portada-barra">
+      <span class="portada-version">v0.8</span>
+      <h1 id="titulo-portada">Stance</h1>
+      <div class="tipologias modo" role="group" aria-label="Modo de color">
+        <button type="button" data-tema="light">Claro</button>
+        <button type="button" data-tema="dark">Oscuro</button>
+      </div>
+    </div>
+
+    <div class="portada-centro">
+      <svg id="portada-auto" role="img" aria-label="Silueta de un auto en vista lateral"></svg>
+      <p class="portada-ayuda" id="portada-ayuda">Arrastra el punto naranja para cambiar la distancia entre ejes</p>
+    </div>
+
+    <div class="portada-pie">
+      <dl class="portada-datos" aria-live="polite">
+        <div><dt>Modelo</dt><dd><button type="button" id="portada-modelo" title="Ver otro auto"></button></dd></div>
+        <div><dt>Entre ejes</dt><dd id="portada-ejes"></dd></div>
+        <div><dt>Diseñador</dt><dd id="portada-disenador"></dd></div>
+        <div><dt>Año</dt><dd id="portada-anio"></dd></div>
+      </dl>
+      <nav class="portada-modos" aria-label="Elegir modo">
+        <a href="#libre">Modo libre</a>
+        <a href="#prueba">Modo prueba</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- VENTANA: ¿qué auto era? (aparece con 75 puntos o más) -->
+  <div class="ventana-fondo" id="ventana-auto" hidden>
+    <section class="ventana" role="dialog" aria-modal="true" aria-labelledby="ventana-titulo">
+      <p class="ventana-felicita" id="ventana-titulo">¡Felicitaciones!</p>
+      <p class="ventana-puntaje" id="ventana-puntaje"></p>
+      <h2>¿Qué auto crees que era?</h2>
+      <div class="opciones" id="opciones-auto"></div>
+      <p class="ventana-resultado" id="ventana-resultado" aria-live="polite"></p>
+      <button type="button" class="compilar" id="ventana-continuar" hidden>Continuar</button>
+    </section>
+  </div>
+
+  <!-- RESULTADO FINAL DE LA PRUEBA -->
+  <section class="final solo-prueba" id="final" aria-labelledby="titulo-final">
+    <h2 id="titulo-final">Resultado de la prueba</h2>
+    <div class="puntaje-grande" id="final-puntaje"></div>
+    <p>Promedio de las cinco rondas. Cada medida suma 100 puntos si coincide con el auto real y llega a 0 cuando se aleja un 15 % o más. Con 75 puntos o más en una ronda, se pregunta qué auto era.</p>
+    <table class="tabla-puntaje" id="final-tabla"></table>
+    <div class="botones">
+      <button type="button" class="compilar" id="prueba-otra">Hacer otra prueba</button>
+      <a class="ir-inicio" href="#">Volver al inicio</a>
+    </div>
+  </section>
+
+  <div class="estudio">
+    <div class="columna">
+      <!-- MODO PRUEBA: auto de referencia y revisión -->
+      <section class="prueba-barra solo-prueba" aria-labelledby="titulo-prueba">
+        <span class="ronda" id="prueba-ronda"></span>
+        <h2 id="titulo-prueba"></h2>
+        <p id="prueba-instruccion"></p>
+        <div class="referencia">
+          <figure>
+            <figcaption>Referencia · perfil</figcaption>
+            <svg id="ref-perfil" viewBox="0 0 840 420" role="img" aria-label="Perfil del auto real que hay que reproducir"></svg>
+          </figure>
+          <figure>
+            <figcaption>Referencia · frente</figcaption>
+            <svg id="ref-frente" viewBox="0 0 360 420" role="img" aria-label="Frente del auto real que hay que reproducir"></svg>
+          </figure>
+        </div>
+        <div class="revision" id="revision" hidden aria-live="polite"></div>
+      </section>
+      <div class="vistas">
+        <figure class="vista perfil">
+          <figcaption>Perfil</figcaption>
+          <svg id="dibujo-perfil" viewBox="0 0 840 420" role="img" aria-label="Vista lateral del auto con sus medidas en ruedas"></svg>
+        </figure>
+        <figure class="vista frente">
+          <figcaption>Frente</figcaption>
+          <svg id="dibujo-frente" viewBox="0 0 360 420" role="img" aria-label="Vista frontal del auto con su ancho y altura en ruedas"></svg>
+        </figure>
+        <figure class="vista superior">
+          <figcaption>Superior</figcaption>
+          <svg id="dibujo-superior" viewBox="0 0 840 390" role="img" aria-label="Vista superior del auto con el ancho de su nariz en ruedas"></svg>
+        </figure>
+        <section class="medidas" id="medidas" aria-label="Resumen de medidas"></section>
+      </div>
+      <p class="nota solo-libre" id="nota"></p>
+
+      <section class="resultado solo-libre" id="resultado" aria-labelledby="titulo-resultado" hidden>
+        <div class="resultado-cabecera">
+          <div>
+            <h2 id="titulo-resultado">Auto compilado</h2>
+            <p id="estado-compilado"></p>
+          </div>
+          <button type="button" class="descargar" id="descargar-obj">Descargar OBJ</button>
+        </div>
+        <figure>
+          <figcaption>Modelo 3D · usa el cubo o arrastra para girar</figcaption>
+          <div class="visor-marco">
+            <div id="visor-3d"></div>
+            <div class="proyeccion" role="group" aria-label="Tipo de proyección">
+              <button type="button" id="ver-ortografica" aria-pressed="true">Ortográfica</button>
+              <button type="button" id="ver-perspectiva" aria-pressed="false">Perspectiva</button>
+            </div>
+            <div class="cubo-vistas" id="cubo-vistas" role="group" aria-label="Cubo de vistas">
+              <div class="cubo-escena"><div class="cubo" id="cubo"></div></div>
+              <button type="button" class="vista-inicio" id="vista-inicio">Vista inicial</button>
+            </div>
+          </div>
+        </figure>
+        <div class="resultado-vistas">
+          <figure>
+            <figcaption>Vista lateral</figcaption>
+            <svg id="vista-lateral" viewBox="0 0 840 420" role="img" aria-label="Vista lateral compilada"></svg>
+          </figure>
+          <figure>
+            <figcaption>Vista frontal</figcaption>
+            <svg id="vista-frontal" viewBox="0 0 360 420" role="img" aria-label="Vista frontal compilada"></svg>
+          </figure>
+          <figure>
+            <figcaption>Vista superior</figcaption>
+            <svg id="vista-superior" viewBox="0 0 840 390" role="img" aria-label="Vista superior compilada"></svg>
+          </figure>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <p class="pista"><span class="punto-muestra" aria-hidden="true"></span>Pasa el mouse sobre el auto: las partes que se pueden mover se marcan en naranja. Arrástralas para cambiarlas.</p>
+      <label class="interruptor">
+        <input type="checkbox" id="ver-ruedas" checked>
+        Mostrar medidas en ruedas
+      </label>
+      <!-- Los sliders quedan guardados aquí, para valores exactos -->
+      <details class="ajuste-fino" id="ajuste-fino">
+        <summary>Ajuste fino</summary>
+        <div class="ajuste-contenido">
+          <h2 class="solo-libre">Rueda</h2>
+          <div id="controles-rueda" class="solo-libre" style="display:contents"></div>
+          <h2>Proporciones</h2>
+          <div id="controles-proporcion" style="display:contents"></div>
+          <h2 class="solo-libre">Frente y ruedas</h2>
+          <div id="controles-frente" style="display:contents"></div>
+        </div>
+      </details>
+      <button type="button" class="compilar solo-libre" id="compilar">Compilar</button>
+      <button type="button" class="volver solo-libre" id="volver">Volver a la tipología</button>
+      <button type="button" class="compilar solo-prueba" id="revisar">Revisar</button>
+      <button type="button" class="compilar solo-prueba" id="siguiente" hidden>Siguiente ronda</button>
+      <a class="ir-inicio solo-prueba" href="#" style="justify-content:center">Salir de la prueba</a>
+    </aside>
+  </div>
+</main>
+
+<!-- Three.js: librería que muestra objetos 3D en el navegador -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+/* ==========================================================
+   JAVASCRIPT: el comportamiento de la página.
+
+   Idea central: el auto se guarda en milímetros, como un auto
+   real. La rueda es la unidad con que lo medimos. Si la rueda
+   cambia, el auto sigue igual y cambia cuántas ruedas mide.
+   ========================================================== */
+
+// 1) DATOS ---------------------------------------------------
+
+// Silueta típica de cada tipología, medida en fotos de perfil.
+// u: posición a lo largo del auto. v: contorno superior. b: contorno inferior.
+const SILUETAS = {"u":[0.0,0.0833,0.1667,0.25,0.3333,0.4167,0.5,0.5833,0.6667,0.75,0.8333,0.9167,1.0,1.0278,1.0556,1.0833,1.1111,1.1389,1.1667,1.1944,1.2222,1.25,1.2778,1.3056,1.3333,1.3611,1.3889,1.4167,1.4444,1.4722,1.5,1.5278,1.5556,1.5833,1.6111,1.6389,1.6667,1.6944,1.7222,1.75,1.7778,1.8056,1.8333,1.8611,1.8889,1.9167,1.9444,1.9722,2.0,2.0833,2.1667,2.25,2.3333,2.4167,2.5,2.5833,2.6667,2.75,2.8333,2.9167,3.0],"tipos":{"sedan":{"v":[0.423,0.481,0.533,0.565,0.587,0.605,0.62,0.633,0.645,0.657,0.669,0.677,0.683,0.689,0.695,0.701,0.706,0.712,0.722,0.737,0.76,0.79,0.821,0.85,0.879,0.908,0.936,0.957,0.972,0.981,0.988,0.993,0.995,0.997,0.999,1.0,1.0,0.999,0.997,0.995,0.991,0.987,0.981,0.974,0.963,0.95,0.935,0.919,0.902,0.884,0.866,0.846,0.827,0.81,0.795,0.785,0.777,0.763,0.714,0.61,0.499],"b":[0.26,0.198,0.153,0.134,0.125,0.117,0.107,0.092,0.068,0.04,0.018,0.007,0.004,0.01,0.029,0.063,0.102,0.125,0.132,0.134,0.135,0.136,0.137,0.138,0.138,0.138,0.138,0.138,0.138,0.139,0.14,0.141,0.141,0.142,0.144,0.145,0.145,0.146,0.147,0.147,0.148,0.148,0.146,0.135,0.109,0.069,0.033,0.013,0.007,0.013,0.033,0.071,0.121,0.161,0.179,0.188,0.196,0.208,0.228,0.275,0.339]},"hatch":{"v":[0.458,0.502,0.542,0.57,0.591,0.607,0.62,0.633,0.645,0.655,0.664,0.673,0.681,0.69,0.697,0.704,0.713,0.725,0.741,0.764,0.791,0.818,0.845,0.871,0.896,0.92,0.941,0.957,0.97,0.98,0.986,0.992,0.996,0.999,1.0,1.0,1.0,1.0,0.999,0.997,0.996,0.995,0.992,0.989,0.986,0.982,0.977,0.972,0.968,0.963,0.956,0.943,0.92,0.879,0.836,0.804,0.776,0.737,0.661,0.551,0.462],"b":[0.262,0.198,0.153,0.135,0.126,0.118,0.111,0.095,0.067,0.036,0.016,0.006,0.004,0.008,0.024,0.054,0.093,0.12,0.125,0.122,0.122,0.124,0.127,0.13,0.134,0.137,0.139,0.141,0.144,0.145,0.146,0.146,0.146,0.146,0.146,0.146,0.146,0.146,0.146,0.147,0.148,0.149,0.15,0.144,0.121,0.084,0.053,0.035,0.028,0.03,0.041,0.06,0.089,0.131,0.172,0.192,0.202,0.215,0.233,0.26,0.291]},"suv":{"v":[0.409,0.496,0.565,0.598,0.613,0.624,0.635,0.644,0.653,0.66,0.666,0.673,0.68,0.686,0.69,0.697,0.708,0.725,0.749,0.774,0.797,0.822,0.847,0.872,0.895,0.916,0.934,0.949,0.962,0.971,0.979,0.985,0.989,0.993,0.995,0.997,0.999,1.0,1.0,1.0,1.0,1.0,0.999,0.997,0.995,0.994,0.993,0.99,0.986,0.979,0.969,0.96,0.95,0.926,0.883,0.838,0.796,0.746,0.654,0.518,0.412],"b":[0.264,0.21,0.171,0.155,0.148,0.139,0.124,0.096,0.063,0.035,0.018,0.008,0.006,0.01,0.023,0.05,0.087,0.12,0.138,0.143,0.144,0.144,0.143,0.143,0.144,0.145,0.145,0.145,0.145,0.146,0.146,0.147,0.147,0.147,0.148,0.147,0.147,0.147,0.148,0.148,0.148,0.147,0.144,0.129,0.095,0.055,0.026,0.011,0.007,0.01,0.023,0.049,0.088,0.132,0.168,0.185,0.193,0.203,0.22,0.252,0.294]},"sport":{"v":[0.479,0.509,0.54,0.565,0.587,0.608,0.627,0.642,0.654,0.665,0.675,0.684,0.691,0.697,0.702,0.706,0.707,0.709,0.715,0.726,0.745,0.771,0.799,0.827,0.854,0.88,0.904,0.926,0.946,0.963,0.976,0.986,0.994,0.998,0.999,0.999,0.997,0.994,0.989,0.983,0.978,0.972,0.965,0.955,0.942,0.926,0.912,0.9,0.887,0.875,0.863,0.849,0.836,0.822,0.807,0.791,0.773,0.756,0.731,0.67,0.581],"b":[0.24,0.178,0.136,0.12,0.112,0.106,0.098,0.082,0.057,0.031,0.013,0.004,0.003,0.009,0.025,0.053,0.087,0.111,0.12,0.123,0.123,0.124,0.126,0.127,0.128,0.128,0.129,0.131,0.133,0.135,0.137,0.137,0.137,0.139,0.14,0.142,0.142,0.143,0.145,0.146,0.147,0.146,0.142,0.133,0.112,0.078,0.047,0.03,0.025,0.027,0.04,0.068,0.112,0.156,0.181,0.186,0.19,0.202,0.232,0.299,0.387]}},"autos":{"SED-01":[0.304,0.486,0.512,0.578,0.611,0.631,0.648,0.66,0.671,0.68,0.688,0.695,0.702,0.71,0.719,0.731,0.748,0.768,0.791,0.817,0.843,0.867,0.891,0.912,0.933,0.951,0.966,0.977,0.986,0.992,0.996,0.998,0.999,1.0,0.999,0.998,0.995,0.992,0.989,0.985,0.981,0.977,0.973,0.966,0.956,0.943,0.927,0.907,0.888,0.868,0.847,0.826,0.805,0.786,0.77,0.758,0.748,0.712,0.642,0.615,0.402],"SED-03":[0.474,0.5,0.52,0.564,0.594,0.612,0.626,0.638,0.648,0.657,0.665,0.672,0.678,0.683,0.688,0.693,0.699,0.712,0.73,0.753,0.781,0.81,0.838,0.866,0.892,0.916,0.938,0.956,0.97,0.98,0.988,0.993,0.997,0.999,1.0,1.0,1.0,0.999,0.997,0.994,0.99,0.985,0.98,0.976,0.972,0.964,0.955,0.943,0.927,0.906,0.883,0.859,0.833,0.81,0.788,0.771,0.759,0.735,0.672,0.652,0.62],"SED-04":[0.425,0.466,0.477,0.502,0.524,0.543,0.561,0.577,0.59,0.602,0.613,0.622,0.63,0.638,0.646,0.653,0.664,0.68,0.702,0.727,0.757,0.787,0.815,0.841,0.866,0.889,0.91,0.929,0.945,0.96,0.971,0.98,0.988,0.993,0.997,0.999,1.0,1.0,0.999,0.996,0.993,0.987,0.98,0.972,0.962,0.95,0.936,0.921,0.905,0.889,0.872,0.857,0.841,0.824,0.807,0.791,0.775,0.736,0.664,0.637,0.433],"SED-09":[0.321,0.488,0.51,0.569,0.593,0.612,0.627,0.639,0.65,0.66,0.669,0.676,0.684,0.691,0.698,0.703,0.707,0.715,0.728,0.746,0.77,0.8,0.83,0.859,0.887,0.912,0.935,0.953,0.968,0.978,0.985,0.991,0.995,0.998,1.0,1.0,1.0,0.998,0.995,0.991,0.987,0.98,0.975,0.966,0.954,0.941,0.926,0.907,0.888,0.868,0.848,0.827,0.807,0.789,0.774,0.762,0.753,0.719,0.66,0.638,0.467],"HB-01":[0.453,0.48,0.501,0.547,0.578,0.599,0.615,0.629,0.641,0.651,0.661,0.669,0.677,0.685,0.691,0.697,0.709,0.725,0.746,0.772,0.8,0.827,0.854,0.879,0.903,0.925,0.944,0.96,0.973,0.983,0.99,0.995,0.998,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.996,0.993,0.99,0.987,0.982,0.978,0.972,0.965,0.957,0.95,0.934,0.907,0.873,0.833,0.78,0.702,0.611,0.569,0.511],"HB-09":[0.513,0.526,0.537,0.56,0.579,0.596,0.609,0.621,0.631,0.639,0.646,0.653,0.66,0.667,0.673,0.679,0.688,0.702,0.721,0.745,0.773,0.803,0.831,0.858,0.883,0.906,0.926,0.944,0.959,0.971,0.981,0.987,0.992,0.995,0.998,0.999,1.0,1.0,0.999,0.998,0.996,0.994,0.992,0.99,0.985,0.981,0.975,0.969,0.962,0.957,0.952,0.949,0.943,0.916,0.881,0.837,0.776,0.681,0.588,0.542,0.48],"SUV-06":[0.5,0.527,0.546,0.586,0.618,0.632,0.641,0.647,0.652,0.655,0.659,0.662,0.667,0.672,0.678,0.69,0.707,0.728,0.754,0.782,0.81,0.836,0.861,0.884,0.905,0.924,0.941,0.955,0.967,0.976,0.983,0.988,0.992,0.995,0.997,0.999,1.0,1.0,1.0,0.999,0.998,0.996,0.994,0.99,0.985,0.978,0.969,0.96,0.951,0.941,0.925,0.905,0.881,0.853,0.822,0.795,0.76,0.691,0.608,0.568,0.509],"HB-02":[0.295,0.469,0.493,0.555,0.583,0.602,0.618,0.631,0.642,0.652,0.661,0.67,0.679,0.688,0.698,0.709,0.722,0.738,0.759,0.782,0.808,0.834,0.859,0.882,0.904,0.923,0.94,0.955,0.966,0.976,0.983,0.989,0.994,0.997,0.999,1.0,1.0,0.999,0.998,0.996,0.992,0.986,0.978,0.968,0.959,0.948,0.925,0.9,0.874,0.844,0.813,0.792,0.771,0.753,0.732,0.698,0.66,0.617,0.559,0.527,0.43],"HB-05":[0.4,0.497,0.518,0.562,0.594,0.616,0.633,0.647,0.658,0.668,0.678,0.686,0.694,0.702,0.711,0.721,0.735,0.754,0.776,0.801,0.827,0.852,0.875,0.898,0.919,0.938,0.955,0.969,0.979,0.987,0.993,0.996,0.998,1.0,1.0,1.0,1.0,0.999,0.998,0.996,0.994,0.991,0.988,0.984,0.978,0.972,0.965,0.957,0.949,0.942,0.93,0.909,0.881,0.851,0.816,0.779,0.741,0.689,0.631,0.601,0.49],"HB-06":[0.43,0.518,0.536,0.575,0.602,0.623,0.64,0.655,0.666,0.675,0.683,0.69,0.697,0.705,0.713,0.721,0.728,0.74,0.755,0.776,0.801,0.83,0.858,0.885,0.911,0.933,0.953,0.968,0.98,0.988,0.993,0.997,0.999,0.999,1.0,1.0,0.999,0.997,0.995,0.992,0.988,0.985,0.979,0.973,0.966,0.959,0.952,0.946,0.937,0.913,0.883,0.851,0.814,0.778,0.754,0.729,0.679,0.618,0.555,0.517,0.416],"HB-10":[0.435,0.501,0.517,0.55,0.579,0.598,0.614,0.628,0.64,0.65,0.658,0.667,0.675,0.683,0.692,0.702,0.716,0.734,0.756,0.78,0.808,0.834,0.859,0.883,0.906,0.926,0.944,0.958,0.97,0.979,0.986,0.99,0.994,0.996,0.998,0.999,1.0,1.0,0.999,0.997,0.995,0.994,0.993,0.991,0.987,0.983,0.977,0.969,0.951,0.928,0.901,0.87,0.836,0.809,0.781,0.747,0.694,0.637,0.577,0.54,0.457],"SED-05":[0.409,0.505,0.521,0.559,0.583,0.599,0.614,0.626,0.637,0.647,0.655,0.662,0.669,0.676,0.682,0.688,0.693,0.697,0.701,0.707,0.719,0.736,0.76,0.789,0.822,0.855,0.886,0.914,0.939,0.958,0.974,0.985,0.992,0.996,0.998,1.0,1.0,1.0,1.0,1.0,0.998,0.995,0.992,0.986,0.976,0.964,0.948,0.928,0.907,0.885,0.861,0.836,0.811,0.79,0.773,0.759,0.749,0.703,0.631,0.601,0.398],"SED-06":[0.385,0.537,0.556,0.609,0.63,0.645,0.656,0.666,0.675,0.683,0.69,0.696,0.701,0.707,0.711,0.716,0.721,0.726,0.735,0.751,0.772,0.798,0.827,0.857,0.885,0.912,0.935,0.955,0.971,0.983,0.989,0.994,0.997,0.999,1.0,1.0,0.998,0.997,0.994,0.99,0.985,0.977,0.968,0.956,0.941,0.923,0.902,0.878,0.852,0.826,0.803,0.781,0.762,0.745,0.73,0.717,0.697,0.656,0.574,0.542,0.306],"SED-07":[0.378,0.516,0.535,0.583,0.604,0.619,0.631,0.64,0.648,0.657,0.663,0.669,0.675,0.68,0.685,0.691,0.697,0.704,0.71,0.719,0.729,0.746,0.769,0.798,0.828,0.86,0.89,0.917,0.94,0.959,0.975,0.986,0.993,0.997,1.0,1.0,1.0,1.0,1.0,0.999,0.999,0.998,0.995,0.99,0.983,0.972,0.957,0.94,0.921,0.898,0.875,0.853,0.831,0.811,0.794,0.782,0.773,0.74,0.652,0.623,0.339],"SED-08":[0.355,0.51,0.528,0.58,0.597,0.611,0.623,0.634,0.644,0.654,0.663,0.672,0.681,0.689,0.697,0.704,0.71,0.721,0.736,0.757,0.782,0.812,0.841,0.869,0.895,0.919,0.94,0.957,0.97,0.979,0.986,0.992,0.995,0.998,0.999,1.0,1.0,0.999,0.998,0.995,0.991,0.984,0.976,0.966,0.954,0.938,0.92,0.9,0.879,0.857,0.834,0.814,0.795,0.78,0.767,0.758,0.749,0.719,0.662,0.64,0.468],"SUV-02":[0.467,0.501,0.525,0.598,0.618,0.632,0.644,0.654,0.663,0.671,0.678,0.685,0.691,0.697,0.701,0.705,0.711,0.722,0.737,0.759,0.784,0.812,0.839,0.864,0.889,0.912,0.932,0.949,0.963,0.973,0.981,0.987,0.992,0.995,0.998,0.999,1.0,1.0,1.0,0.999,0.997,0.995,0.992,0.989,0.987,0.983,0.98,0.976,0.971,0.964,0.958,0.946,0.925,0.901,0.872,0.839,0.806,0.765,0.672,0.638,0.592],"SUV-08":[0.476,0.508,0.53,0.583,0.615,0.633,0.646,0.657,0.666,0.675,0.682,0.688,0.693,0.697,0.701,0.707,0.716,0.731,0.75,0.774,0.8,0.826,0.85,0.873,0.895,0.916,0.934,0.95,0.963,0.973,0.98,0.986,0.99,0.993,0.995,0.997,0.998,0.999,1.0,1.0,1.0,0.999,0.998,0.996,0.993,0.99,0.988,0.985,0.981,0.976,0.97,0.964,0.957,0.951,0.929,0.897,0.859,0.81,0.718,0.684,0.646],"SUV-09":[0.499,0.529,0.55,0.612,0.631,0.642,0.651,0.658,0.664,0.669,0.674,0.678,0.683,0.688,0.693,0.698,0.703,0.708,0.714,0.723,0.737,0.757,0.782,0.811,0.842,0.872,0.9,0.925,0.946,0.963,0.976,0.986,0.993,0.997,0.999,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.998,0.996,0.993,0.99,0.986,0.982,0.976,0.968,0.96,0.951,0.942,0.933,0.916,0.883,0.826,0.716,0.666,0.6],"SED-02":[0.483,0.538,0.55,0.576,0.594,0.61,0.624,0.637,0.648,0.658,0.667,0.675,0.682,0.689,0.695,0.699,0.703,0.71,0.723,0.74,0.763,0.79,0.817,0.843,0.867,0.89,0.911,0.93,0.946,0.96,0.971,0.98,0.987,0.992,0.996,0.998,1.0,1.0,0.999,0.997,0.994,0.989,0.982,0.974,0.964,0.952,0.938,0.922,0.905,0.886,0.866,0.845,0.824,0.805,0.789,0.776,0.766,0.737,0.689,0.67,0.529],"SED-10":[0.398,0.506,0.524,0.567,0.592,0.61,0.624,0.636,0.646,0.654,0.662,0.669,0.675,0.681,0.686,0.691,0.696,0.705,0.719,0.739,0.764,0.793,0.823,0.851,0.879,0.905,0.928,0.948,0.964,0.975,0.983,0.99,0.994,0.997,0.999,1.0,1.0,0.998,0.996,0.993,0.989,0.985,0.981,0.972,0.961,0.947,0.93,0.909,0.889,0.867,0.845,0.823,0.802,0.785,0.771,0.762,0.755,0.725,0.649,0.622,0.379],"HB-03":[0.534,0.545,0.556,0.577,0.595,0.611,0.625,0.638,0.649,0.659,0.669,0.677,0.684,0.691,0.696,0.701,0.705,0.712,0.724,0.741,0.764,0.791,0.818,0.844,0.869,0.892,0.913,0.932,0.949,0.962,0.974,0.982,0.989,0.994,0.997,0.999,1.0,1.0,0.999,0.997,0.994,0.99,0.985,0.98,0.974,0.967,0.96,0.952,0.944,0.93,0.912,0.892,0.869,0.844,0.822,0.801,0.769,0.712,0.633,0.596,0.543],"HB-04":[0.437,0.468,0.491,0.535,0.574,0.599,0.617,0.633,0.647,0.659,0.67,0.681,0.69,0.702,0.717,0.735,0.755,0.778,0.801,0.823,0.844,0.865,0.885,0.903,0.92,0.935,0.948,0.959,0.969,0.977,0.983,0.988,0.992,0.995,0.997,0.999,1.0,1.0,1.0,0.999,0.998,0.997,0.996,0.995,0.994,0.991,0.986,0.98,0.972,0.963,0.95,0.934,0.913,0.886,0.856,0.825,0.784,0.718,0.646,0.609,0.557],"HB-07":[0.451,0.479,0.501,0.56,0.583,0.603,0.619,0.634,0.647,0.659,0.669,0.679,0.689,0.697,0.704,0.714,0.728,0.745,0.768,0.794,0.821,0.847,0.872,0.895,0.917,0.937,0.954,0.968,0.979,0.986,0.992,0.996,0.998,0.999,1.0,1.0,1.0,0.999,0.997,0.995,0.992,0.99,0.987,0.986,0.981,0.975,0.968,0.961,0.95,0.935,0.916,0.893,0.866,0.838,0.812,0.784,0.74,0.677,0.585,0.541,0.482],"HB-08":[0.495,0.513,0.528,0.562,0.585,0.603,0.618,0.632,0.643,0.653,0.662,0.67,0.678,0.686,0.695,0.71,0.73,0.755,0.784,0.816,0.848,0.879,0.907,0.931,0.952,0.967,0.978,0.985,0.99,0.993,0.996,0.998,0.999,1.0,1.0,1.0,0.999,0.998,0.997,0.995,0.993,0.991,0.988,0.984,0.98,0.974,0.966,0.951,0.93,0.906,0.878,0.848,0.822,0.795,0.77,0.743,0.709,0.663,0.606,0.578,0.541],"SUV-01":[0.508,0.54,0.562,0.629,0.648,0.661,0.671,0.678,0.684,0.689,0.694,0.698,0.702,0.705,0.707,0.711,0.719,0.732,0.751,0.775,0.802,0.827,0.851,0.873,0.893,0.912,0.929,0.945,0.958,0.97,0.979,0.986,0.992,0.995,0.998,0.999,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.998,0.996,0.993,0.987,0.979,0.97,0.961,0.952,0.944,0.927,0.902,0.872,0.836,0.792,0.705,0.674,0.635],"SUV-03":[0.561,0.577,0.589,0.617,0.633,0.646,0.655,0.663,0.67,0.676,0.681,0.687,0.692,0.699,0.711,0.727,0.747,0.77,0.795,0.819,0.841,0.863,0.885,0.904,0.922,0.938,0.951,0.961,0.97,0.978,0.985,0.991,0.995,0.997,0.999,1.0,1.0,1.0,1.0,1.0,0.999,0.998,0.996,0.995,0.993,0.992,0.989,0.985,0.98,0.974,0.967,0.96,0.954,0.937,0.909,0.872,0.825,0.736,0.639,0.594,0.535],"SUV-04":[0.58,0.592,0.601,0.619,0.634,0.644,0.65,0.658,0.666,0.67,0.674,0.681,0.686,0.69,0.696,0.707,0.72,0.737,0.76,0.786,0.812,0.836,0.861,0.883,0.903,0.922,0.938,0.952,0.963,0.97,0.976,0.984,0.988,0.992,0.996,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.996,0.993,0.99,0.987,0.984,0.984,0.984,0.979,0.973,0.965,0.952,0.921,0.887,0.842,0.733,0.687,0.639],"SUV-05":[0.456,0.485,0.506,0.559,0.583,0.594,0.602,0.608,0.613,0.618,0.623,0.628,0.633,0.638,0.643,0.648,0.656,0.669,0.688,0.712,0.74,0.77,0.799,0.827,0.854,0.879,0.9,0.917,0.933,0.946,0.956,0.965,0.972,0.977,0.981,0.984,0.986,0.989,0.991,0.992,0.994,0.995,0.997,0.998,0.999,1.0,0.999,0.998,0.997,0.994,0.992,0.986,0.979,0.971,0.961,0.923,0.875,0.817,0.696,0.635,0.581],"SUV-07":[0.483,0.51,0.53,0.579,0.605,0.62,0.633,0.643,0.651,0.659,0.666,0.673,0.679,0.684,0.688,0.694,0.705,0.72,0.74,0.765,0.792,0.818,0.843,0.867,0.889,0.909,0.927,0.944,0.959,0.97,0.981,0.987,0.991,0.995,0.997,0.998,0.999,1.0,1.0,1.0,0.999,0.998,0.997,0.996,0.994,0.992,0.99,0.988,0.984,0.979,0.972,0.964,0.956,0.947,0.927,0.897,0.861,0.816,0.727,0.695,0.658],"SUV-10":[0.519,0.542,0.558,0.599,0.62,0.63,0.639,0.646,0.653,0.659,0.665,0.67,0.676,0.682,0.69,0.699,0.712,0.729,0.75,0.774,0.802,0.83,0.858,0.884,0.909,0.93,0.949,0.963,0.974,0.981,0.987,0.99,0.994,0.996,0.998,0.999,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.997,0.996,0.994,0.991,0.989,0.987,0.982,0.977,0.972,0.965,0.956,0.948,0.925,0.889,0.844,0.747,0.702,0.653],"DEP-01":[0.436,0.453,0.469,0.502,0.534,0.567,0.595,0.62,0.64,0.654,0.662,0.668,0.675,0.681,0.687,0.692,0.699,0.709,0.724,0.745,0.77,0.797,0.826,0.852,0.878,0.904,0.928,0.95,0.968,0.982,0.991,0.996,0.998,1.0,1.0,0.999,0.997,0.995,0.991,0.984,0.977,0.968,0.957,0.945,0.933,0.92,0.906,0.891,0.875,0.857,0.838,0.818,0.798,0.776,0.755,0.731,0.706,0.673,0.63,0.61,0.586],"DEP-02":[0.559,0.571,0.582,0.604,0.624,0.641,0.656,0.668,0.678,0.686,0.692,0.698,0.704,0.709,0.713,0.718,0.721,0.724,0.726,0.727,0.732,0.742,0.759,0.782,0.811,0.841,0.871,0.899,0.925,0.948,0.966,0.981,0.99,0.996,0.999,1.0,0.999,0.996,0.992,0.986,0.978,0.968,0.957,0.944,0.929,0.914,0.899,0.883,0.866,0.849,0.831,0.816,0.804,0.796,0.791,0.789,0.789,0.789,0.727,0.711,0.685],"DEP-03":[0.469,0.494,0.513,0.56,0.585,0.605,0.621,0.635,0.646,0.656,0.663,0.669,0.675,0.68,0.685,0.692,0.7,0.713,0.73,0.752,0.777,0.804,0.832,0.859,0.884,0.908,0.929,0.949,0.966,0.979,0.989,0.996,0.999,1.0,0.999,0.995,0.99,0.984,0.976,0.966,0.956,0.944,0.931,0.918,0.903,0.887,0.871,0.854,0.836,0.817,0.799,0.78,0.762,0.744,0.727,0.709,0.692,0.668,0.598,0.575,0.542],"DEP-04":[0.472,0.496,0.517,0.566,0.592,0.613,0.631,0.644,0.655,0.664,0.671,0.678,0.683,0.687,0.692,0.697,0.701,0.706,0.71,0.713,0.717,0.725,0.739,0.757,0.782,0.809,0.838,0.866,0.894,0.922,0.947,0.967,0.982,0.992,0.997,0.999,1.0,1.0,0.999,0.995,0.99,0.983,0.973,0.959,0.941,0.921,0.897,0.87,0.844,0.82,0.799,0.783,0.77,0.761,0.753,0.747,0.737,0.698,0.632,0.606,0.562],"DEP-05":[0.466,0.48,0.494,0.522,0.546,0.567,0.589,0.61,0.631,0.65,0.668,0.684,0.697,0.707,0.715,0.724,0.735,0.751,0.772,0.798,0.827,0.856,0.885,0.912,0.936,0.956,0.972,0.983,0.991,0.996,0.999,1.0,0.999,0.995,0.99,0.983,0.976,0.969,0.962,0.953,0.942,0.93,0.917,0.902,0.888,0.874,0.862,0.852,0.846,0.841,0.84,0.84,0.84,0.84,0.84,0.84,0.839,0.813,0.726,0.698,0.651],"DEP-06":[0.439,0.456,0.473,0.508,0.539,0.567,0.594,0.617,0.637,0.652,0.663,0.672,0.677,0.683,0.689,0.695,0.702,0.715,0.732,0.752,0.778,0.807,0.835,0.862,0.888,0.913,0.936,0.955,0.971,0.983,0.991,0.997,1.0,1.0,0.998,0.994,0.989,0.982,0.974,0.965,0.954,0.943,0.93,0.916,0.901,0.884,0.868,0.849,0.831,0.811,0.791,0.77,0.75,0.73,0.71,0.689,0.672,0.651,0.589,0.569,0.543],"DEP-07":[0.46,0.476,0.49,0.519,0.545,0.567,0.587,0.605,0.62,0.632,0.642,0.651,0.66,0.668,0.677,0.686,0.694,0.701,0.708,0.719,0.734,0.755,0.782,0.814,0.845,0.875,0.903,0.928,0.949,0.967,0.98,0.988,0.993,0.996,0.997,0.998,0.998,0.998,0.999,1.0,0.994,0.984,0.971,0.954,0.934,0.918,0.903,0.886,0.87,0.854,0.839,0.825,0.815,0.806,0.799,0.794,0.788,0.749,0.69,0.666,0.626],"DEP-08":[0.458,0.476,0.49,0.521,0.548,0.571,0.591,0.609,0.625,0.639,0.651,0.662,0.672,0.683,0.692,0.7,0.706,0.709,0.711,0.712,0.714,0.718,0.723,0.731,0.745,0.764,0.788,0.817,0.848,0.879,0.908,0.935,0.958,0.976,0.988,0.995,0.998,0.999,1.0,1.0,0.998,0.994,0.986,0.97,0.95,0.928,0.904,0.88,0.859,0.838,0.817,0.798,0.782,0.77,0.761,0.753,0.744,0.718,0.679,0.662,0.638],"DEP-09":[0.494,0.517,0.536,0.575,0.608,0.629,0.645,0.662,0.676,0.683,0.691,0.701,0.709,0.717,0.724,0.732,0.743,0.755,0.771,0.795,0.825,0.854,0.88,0.906,0.927,0.945,0.961,0.976,0.987,0.995,1.0,1.0,1.0,1.0,1.0,0.999,0.989,0.977,0.962,0.944,0.924,0.91,0.897,0.882,0.867,0.853,0.839,0.825,0.812,0.799,0.788,0.779,0.772,0.768,0.767,0.767,0.755,0.715,0.642,0.61,0.558],"DEP-10":[0.493,0.511,0.527,0.56,0.586,0.609,0.629,0.645,0.66,0.671,0.681,0.69,0.697,0.703,0.709,0.714,0.718,0.722,0.726,0.728,0.73,0.735,0.745,0.761,0.782,0.811,0.841,0.871,0.899,0.925,0.947,0.965,0.979,0.989,0.995,0.998,1.0,0.999,0.997,0.993,0.987,0.978,0.968,0.956,0.943,0.928,0.912,0.895,0.877,0.86,0.842,0.824,0.806,0.788,0.772,0.76,0.751,0.717,0.649,0.624,0.585]}};
+
+// Punto de partida de cada tipología. Las proporciones son medianas de la
+// base de 40 autos. ancho y trocha son medianas en mm; los rangos son el mínimo y
+// máximo real de cada tipología. trocha es la distancia entre ruedas delanteras,
+// medida entre sus centros, y trochaTras es la misma medida en las ruedas traseras.
+// ejes, voladizos y alto están en ruedas.
+const TIPOLOGIAS = {
+  sedan: { nombre: 'Sedán', llanta: 17, neumatico: 215, perfil: 55, despeje: 148,
+           ejes: 4.24, volDel: 1.38, volTras: 1.6, alto: 2.16, ancho: 1845,
+           trocha: 1590, trochaTras: 1602, rangoAncho: [1780, 1900], rangoTrocha: [1530, 1680], rangoTrochaTras: [1530, 1715],
+           idea: 'Tres volúmenes: capó, cabina y maletero. Tiene el voladizo trasero más largo de las cuatro tipologías.' },
+  hatch: { nombre: 'Hatchback', llanta: 16, neumatico: 195, perfil: 55, despeje: 136,
+           ejes: 4.14, volDel: 1.36, volTras: 1.14, alto: 2.33, ancho: 1782,
+           trocha: 1530, trochaTras: 1522, rangoAncho: [1694, 1825], rangoTrocha: [1487, 1572], rangoTrochaTras: [1474, 1580],
+           idea: 'Dos volúmenes: el techo se prolonga casi hasta el final y la cola se corta de forma vertical.' },
+  suv:   { nombre: 'SUV', llanta: 18, neumatico: 225, perfil: 60, despeje: 192,
+           ejes: 3.73, volDel: 1.31, volTras: 1.28, alto: 2.31, ancho: 1860,
+           trocha: 1602, trochaTras: 1612, rangoAncho: [1830, 1920], rangoTrocha: [1565, 1636], rangoTrochaTras: [1570, 1681],
+           idea: 'Postura alta: mucha altura libre al suelo y menos ruedas entre ejes, porque la rueda mide más.' },
+  sport: { nombre: 'Deportivo', llanta: 19, neumatico: 255, perfil: 35, despeje: 120,
+           ejes: 3.9, volDel: 1.25, volTras: 1.3, alto: 1.96, ancho: 1842,
+           trocha: 1578, trochaTras: 1552, rangoAncho: [1735, 1934], rangoTrocha: [1495, 1647], rangoTrochaTras: [1505, 1642],
+           idea: 'Capó largo, cabina baja y retrasada, techo que cae en una sola línea hasta la cola.' }
+};
+
+// Autos reales del modo prueba: los 19 autos de la base de 40 que tienen
+// distancia entre ejes, voladizos, neumático y distancia entre ruedas.
+// Medidas en mm. despeje null = sin dato; se usa el de la tipología.
+const AUTOS_PRUEBA = [
+  {id: "SED-01", modelo: "Toyota Corolla Sedan", version: "E210 · 1.8 Hybrid", tipo: "sedan", llanta: 16, neumatico: 205, perfil: 55, despeje: 130, ejes: 2700, volDel: 935, volTras: 995, alto: 1435, ancho: 1780, trocha: 1530, trochaTras: 1530},
+  {id: "SED-02", modelo: "Mazda3 Sedán", version: "BP · 2.0 Skyactiv-G 122", tipo: "sedan", llanta: 16, neumatico: 205, perfil: 60, despeje: 150, ejes: 2725, volDel: 900, volTras: 1035, alto: 1440, ancho: 1795, trocha: 1570, trochaTras: 1580},
+  {id: "SED-03", modelo: "Toyota Camry", version: "XV70 · 2.5 Hybrid", tipo: "sedan", llanta: 17, neumatico: 215, perfil: 55, despeje: 145, ejes: 2825, volDel: 975, volTras: 1085, alto: 1445, ancho: 1840, trocha: 1590, trochaTras: 1615},
+  {id: "SED-04", modelo: "Tesla Model 3", version: "Highland · Standard Range", tipo: "sedan", llanta: 18, neumatico: 235, perfil: 45, despeje: 138, ejes: 2875, volDel: 868, volTras: 977, alto: 1440, ancho: 1850, trocha: 1584, trochaTras: 1584},
+  {id: "SED-05", modelo: "BMW Serie 3", version: "G20 · 320i", tipo: "sedan", llanta: 16, neumatico: 205, perfil: 60, despeje: 136, ejes: 2851, volDel: 799, volTras: 1059, alto: 1435, ancho: 1827, trocha: 1589, trochaTras: 1604},
+  {id: "SED-06", modelo: "Mercedes-Benz Clase E", version: "W214 · E 200", tipo: "sedan", llanta: 17, neumatico: 225, perfil: 60, despeje: 85, ejes: 2961, volDel: 848, volTras: 1140, alto: 1468, ancho: 1880, trocha: 1634, trochaTras: 1648},
+  {id: "SED-07", modelo: "BMW Serie 5", version: "G60 · 520i", tipo: "sedan", llanta: 18, neumatico: 225, perfil: 55, despeje: 154, ejes: 2995, volDel: 945, volTras: 1120, alto: 1515, ancho: 1900, trocha: 1680, trochaTras: 1715},
+  {id: "SED-08", modelo: "Mercedes-Benz Clase A Sedán", version: "V177 · A 180 d", tipo: "sedan", llanta: 16, neumatico: 205, perfil: 60, despeje: 104, ejes: 2729, volDel: 923, volTras: 906, alto: 1429, ancho: 1796, trocha: 1567, trochaTras: 1558},
+  {id: "SED-09", modelo: "Lexus ES", version: "XZ10 · 300h", tipo: "sedan", llanta: 17, neumatico: 215, perfil: 55, despeje: 158, ejes: 2870, volDel: 1005, volTras: 1100, alto: 1445, ancho: 1865, trocha: 1590, trochaTras: 1600},
+  {id: "SED-10", modelo: "Audi A6 Sedán", version: "C8 · 45 TFSI Mild Hybrid", tipo: "sedan", llanta: 17, neumatico: 225, perfil: 60, despeje: 132, ejes: 2924, volDel: 920, volTras: 1095, alto: 1457, ancho: 1886, trocha: 1630, trochaTras: 1617},
+  {id: "HB-01", modelo: "Volkswagen Golf", version: "Mk8 · 1.5 TSI", tipo: "hatch", llanta: 16, neumatico: 205, perfil: 55, despeje: 136, ejes: 2619, volDel: 872, volTras: 776, alto: 1491, ancho: 1789, trocha: 1533, trochaTras: 1503},
+  {id: "HB-02", modelo: "Toyota Yaris", version: "XP210 · 1.5 Hybrid", tipo: "hatch", llanta: 15, neumatico: 185, perfil: 65, despeje: 135, ejes: 2560, volDel: 790, volTras: 590, alto: 1500, ancho: 1695, trocha: 1518, trochaTras: 1514},
+  {id: "HB-03", modelo: "Mazda3 Hatchback", version: "BP · i Sport", tipo: "hatch", llanta: 18, neumatico: 215, perfil: 45, despeje: 150, ejes: 2725, volDel: 915, volTras: 819, alto: 1440, ancho: 1795, trocha: 1570, trochaTras: 1580},
+  {id: "HB-04", modelo: "Honda Jazz", version: "GR · 1.5 Hybrid", tipo: "hatch", llanta: 15, neumatico: 185, perfil: 60, despeje: 136, ejes: 2517, volDel: 860, volTras: 667, alto: 1526, ancho: 1694, trocha: 1487, trochaTras: 1474},
+  {id: "HB-05", modelo: "Renault Clio", version: "V · TCe 90", tipo: "hatch", llanta: 16, neumatico: 195, perfil: 55, despeje: 142, ejes: 2583, volDel: 830, volTras: 637, alto: 1440, ancho: 1798, trocha: 1518, trochaTras: 1506},
+  {id: "HB-06", modelo: "Peugeot 208", version: "II · 1.2 PureTech 100", tipo: "hatch", llanta: 16, neumatico: 195, perfil: 55, despeje: 123, ejes: 2540, volDel: 825, volTras: 690, alto: 1430, ancho: 1745, trocha: 1500, trochaTras: 1500},
+  {id: "HB-07", modelo: "Hyundai i20", version: "BC3 · 1.0 T-GDi", tipo: "hatch", llanta: 16, neumatico: 195, perfil: 55, despeje: 140, ejes: 2580, volDel: 815, volTras: 645, alto: 1450, ancho: 1775, trocha: 1520, trochaTras: 1519},
+  {id: "HB-08", modelo: "Suzuki Swift", version: "A2L · 1.2 GLE", tipo: "hatch", llanta: 16, neumatico: 185, perfil: 55, despeje: 120, ejes: 2450, volDel: 790, volTras: 600, alto: 1495, ancho: 1735, trocha: 1520, trochaTras: 1520},
+  {id: "HB-09", modelo: "Ford Focus", version: "Mk4 facelift · ST 2.3 EcoBoost", tipo: "hatch", llanta: 18, neumatico: 235, perfil: 40, despeje: 120, ejes: 2700, volDel: 913, volTras: 780, alto: 1454, ancho: 1825, trocha: 1567, trochaTras: 1556},
+  {id: "HB-10", modelo: "Toyota Corolla Hatchback", version: "E210 · 1.8 Hybrid", tipo: "hatch", llanta: 15, neumatico: 195, perfil: 65, despeje: 135, ejes: 2640, volDel: 935, volTras: 795, alto: 1435, ancho: 1790, trocha: 1531, trochaTras: 1544},
+  {id: "SUV-01", modelo: "Toyota RAV4", version: "XA50 · 2.5 Plug-in Hybrid AWD", tipo: "suv", llanta: 18, neumatico: 225, perfil: 60, despeje: 180, ejes: 2690, volDel: 965, volTras: 945, alto: 1685, ancho: 1855, trocha: 1610, trochaTras: 1640},
+  {id: "SUV-02", modelo: "Mazda CX-5", version: "KF · 2.0 Skyactiv-G", tipo: "suv", llanta: 17, neumatico: 225, perfil: 65, despeje: 192, ejes: 2700, volDel: 965, volTras: 910, alto: 1680, ancho: 1845, trocha: 1595, trochaTras: 1595},
+  {id: "SUV-03", modelo: "Nissan X-Trail", version: "T33 · 2.5 4x4", tipo: "suv", llanta: 18, neumatico: 235, perfil: 60, despeje: 205, ejes: 2705, volDel: 1065, volTras: 910, alto: 1725, ancho: 1840, trocha: 1585, trochaTras: 1590},
+  {id: "SUV-04", modelo: "Honda CR-V", version: "6.ª gen · 2.0 Hybrid 204", tipo: "suv", llanta: 18, neumatico: 235, perfil: 60, despeje: 198, ejes: 2700, volDel: 990, volTras: 1004, alto: 1681, ancho: 1867, trocha: 1610, trochaTras: 1628},
+  {id: "SUV-05", modelo: "Subaru Forester", version: "SL · 2.5 AWD", tipo: "suv", llanta: 18, neumatico: 225, perfil: 55, despeje: 221, ejes: 2670, volDel: 785, volTras: 1201, alto: 1730, ancho: 1829, trocha: 1565, trochaTras: 1570},
+  {id: "SUV-06", modelo: "Peugeot 3008", version: "P84 · 1.2 PureTech 130", tipo: "suv", llanta: 18, neumatico: 225, perfil: 55, despeje: 219, ejes: 2675, volDel: 923, volTras: 849, alto: 1624, ancho: 1841, trocha: 1593, trochaTras: 1601},
+  {id: "SUV-07", modelo: "Hyundai Tucson", version: "NX4 · 1.6 T-GDi HEV", tipo: "suv", llanta: 19, neumatico: 235, perfil: 50, despeje: 170, ejes: 2680, volDel: 895, volTras: 925, alto: 1651, ancho: 1865, trocha: 1615, trochaTras: 1622},
+  {id: "SUV-08", modelo: "Kia Sportage", version: "NQ5 · 1.6 T-GDi 150", tipo: "suv", llanta: 17, neumatico: 215, perfil: 65, despeje: 170, ejes: 2680, volDel: 930, volTras: 930, alto: 1645, ancho: 1865, trocha: 1615, trochaTras: 1622},
+  {id: "SUV-09", modelo: "BMW X3", version: "G45 · 20 xDrive", tipo: "suv", llanta: 18, neumatico: 225, perfil: 60, despeje: 216, ejes: 2865, volDel: 880, volTras: 1010, alto: 1660, ancho: 1920, trocha: 1636, trochaTras: 1681},
+  {id: "SUV-10", modelo: "Škoda Kodiaq", version: "2.ª gen · 1.5 TSI mHEV", tipo: "suv", llanta: 17, neumatico: 215, perfil: 65, despeje: 189, ejes: 2791, volDel: 917, volTras: 1050, alto: 1659, ancho: 1864, trocha: 1586, trochaTras: 1575},
+  {id: "DEP-01", modelo: "Porsche 911 Carrera", version: "992.2 · Carrera 4S", tipo: "sport", llanta: 20, neumatico: 245, perfil: 35, despeje: 124, ejes: 2450, volDel: 1010, volTras: 1082, alto: 1303, ancho: 1852, trocha: 1597, trochaTras: 1551},
+  {id: "DEP-02", modelo: "Ford Mustang", version: "S650 · GT", tipo: "sport", llanta: 19, neumatico: 255, perfil: 40, despeje: 144, ejes: 2718, volDel: 960, volTras: 1133, alto: 1397, ancho: 1915, trocha: 1575, trochaTras: 1643},
+  {id: "DEP-03", modelo: "Alpine A110", version: "GT", tipo: "sport", llanta: 18, neumatico: 215, perfil: 40, despeje: 120, ejes: 2420, volDel: 890, volTras: 871, alto: 1252, ancho: 1798, trocha: 1556, trochaTras: 1553},
+  {id: "DEP-04", modelo: "BMW Z4", version: "G29 · sDrive30i", tipo: "sport", llanta: 17, neumatico: 225, perfil: 50, despeje: 117, ejes: 2470, volDel: 915, volTras: 939, alto: 1304, ancho: 1864, trocha: 1609, trochaTras: 1616},
+  {id: "DEP-05", modelo: "Chevrolet Corvette", version: "C8 · Stingray 6.2 V8", tipo: "sport", llanta: 19, neumatico: 245, perfil: 35, despeje: 81, ejes: 2722, volDel: 1037, volTras: 875, alto: 1235, ancho: 1934, trocha: 1647, trochaTras: 1590},
+  {id: "DEP-06", modelo: "Porsche 718 Cayman", version: "982 · 2.0 300 CV", tipo: "sport", llanta: 20, neumatico: 235, perfil: 35, despeje: 133, ejes: 2475, volDel: 1010, volTras: 894, alto: 1295, ancho: 1801, trocha: 1515, trochaTras: 1532},
+  {id: "DEP-07", modelo: "Toyota GR86", version: "ZN8 · 2.4 D-4S", tipo: "sport", llanta: 18, neumatico: 215, perfil: 40, despeje: 130, ejes: 2575, volDel: 815, volTras: 875, alto: 1310, ancho: 1775, trocha: 1520, trochaTras: 1550},
+  {id: "DEP-08", modelo: "Mazda MX-5", version: "ND · RF 1.5 Skyactiv-G 132", tipo: "sport", llanta: 16, neumatico: 195, perfil: 50, despeje: 125, ejes: 2310, volDel: 715, volTras: 890, alto: 1230, ancho: 1735, trocha: 1495, trochaTras: 1505},
+  {id: "DEP-09", modelo: "Audi TT Coupé", version: "8S · RS", tipo: "sport", llanta: 19, neumatico: 245, perfil: 35, despeje: 107, ejes: 2505, volDel: 905, volTras: 781, alto: 1344, ancho: 1832, trocha: 1564, trochaTras: 1543},
+  {id: "DEP-10", modelo: "Toyota GR Supra", version: "A90 · 3.0", tipo: "sport", llanta: 19, neumatico: 255, perfil: 35, despeje: 115, ejes: 2470, volDel: 935, volTras: 974, alto: 1292, ancho: 1854, trocha: 1594, trochaTras: 1589},
+];
+
+// Ficha de diseño de cada auto real, para la portada.
+// anio: año en que se presentó la generación. disenador: crédito según la
+// fuente; null = no se encontró un nombre verificado. Revisado en noviembre de 2026.
+const DISENO = {
+  'SED-01': { generacion: 'E210', anio: 2018, disenador: 'Yoshiki Konishi' },
+  'SED-02': { generacion: 'BP', anio: 2019, disenador: 'Yasutake Tsuchida (diseñador jefe)' },
+  'SED-03': { generacion: 'XV70', anio: 2017, disenador: 'Ian Cartabiano (exterior) · Akira Kubota (diseñador jefe de producto)' },
+  'SED-04': { generacion: 'Highland', anio: '2016 · renovación Highland 2023', disenador: 'Franz von Holzhausen' },
+  'SED-05': { generacion: 'G20', anio: 2018, disenador: 'Alexey Kezha' },
+  'SED-06': { generacion: 'W214', anio: 2023, disenador: 'Gorden Wagener (dir.) · Michael Frei, Robert Lešnik, Bastian Baudy' },
+  'SED-07': { generacion: 'G60', anio: 2023, disenador: 'Anders Thøgersen' },
+  'SED-08': { generacion: 'V177', anio: 2018, disenador: 'Mark Fetherston' },
+  'SED-09': { generacion: 'XZ10', anio: 2018, disenador: 'Yasuo Kajino' },
+  'SED-10': { generacion: 'C8', anio: 2018, disenador: 'Philippe Romers (exterior)' },
+  'HB-01':  { generacion: 'Mk8', anio: 2019, disenador: 'Marco Pavone (jefe de diseño exterior VW)' },
+  'HB-02':  { generacion: 'XP210', anio: 2019, disenador: 'Mario Majdandžić' },
+  'HB-03':  { generacion: 'BP', anio: 2019, disenador: 'Yasutake Tsuchida (diseñador jefe)' },
+  'HB-04':  { generacion: 'GR', anio: 2020, disenador: 'Baek Jongkuk (diseñador senior)' },
+  'HB-05':  { generacion: 'V', anio: 2019, disenador: 'Anthony Lo (exterior)' },
+  'HB-06':  { generacion: 'II', anio: 2019, disenador: 'Yann Beurel' },
+  'HB-07':  { generacion: 'BC3', anio: 2020, disenador: 'Thomas Bürkle (diseñador jefe, Hyundai Europa)' },
+  'HB-08':  { generacion: 'A2L', anio: 2017, disenador: 'Kimitoshi Sato · Toshiyuki Koike' },
+  'HB-09':  { generacion: 'Mk4', anio: 2018, disenador: 'Jordan Demkiw (exterior)' },
+  'HB-10':  { generacion: 'E210', anio: 2018, disenador: 'Yoshiki Konishi' },
+  'SUV-01': { generacion: 'XA50', anio: 2018, disenador: 'Tatsuya Sonoda (diseñador jefe del proyecto)' },
+  'SUV-02': { generacion: 'KF', anio: 2016, disenador: 'Ikuo Maeda · Shinichi Isayama' },
+  'SUV-03': { generacion: 'T33', anio: 2021, disenador: 'Alfonso Albaisa (dir. global de diseño Nissan)' },
+  'SUV-04': { generacion: '6.ª gen', anio: 2022, disenador: 'Mitsuhiro Abe' },
+  'SUV-05': { generacion: 'SL', anio: 2024, disenador: 'Mamoru Ishii (dir. de diseño Subaru)' },
+  'SUV-06': { generacion: 'P84', anio: 2016, disenador: 'Gilles Vidal (dir. de diseño Peugeot)' },
+  'SUV-07': { generacion: 'NX4', anio: 2020, disenador: 'SangYup Lee (dir. Hyundai Global Design Center)' },
+  'SUV-08': { generacion: 'NQ5', anio: 2021, disenador: 'Gregory Guillaume · Jochen Paesen' },
+  'SUV-09': { generacion: 'G45', anio: 2024, disenador: 'Jacek Pepłowski, Martin Simmet, Serkan Budur' },
+  'SUV-10': { generacion: '2.ª gen', anio: 2024, disenador: 'Oliver Stefani (dir. de diseño Škoda)' },
+  'DEP-01': { generacion: '992.2', anio: 2024, disenador: 'Michael Mauer (dir.) · Peter Varga (exterior)' },
+  'DEP-02': { generacion: 'S650', anio: 2023, disenador: 'Christopher Walter (jefe de diseño exterior)' },
+  'DEP-03': { generacion: 'GT', anio: 2022, disenador: 'Antony Villain (dir. de diseño Alpine)' },
+  'DEP-04': { generacion: 'G29', anio: 2018, disenador: 'Calvin Luk (exterior)' },
+  'DEP-05': { generacion: 'C8', anio: 2019, disenador: 'Tom Peters' },
+  'DEP-06': { generacion: '982', anio: 2016, disenador: 'Michael Mauer (dir.) · Peter Varga (exterior)' },
+  'DEP-07': { generacion: 'ZN8', anio: 2021, disenador: 'Koichi Matsumoto (diseñador jefe) · Kosuke Kubo y Kazuhiko Ito (exterior)' },
+  'DEP-08': { generacion: 'ND RF', anio: 2016, disenador: 'Masashi Nakayama (diseñador jefe) · Masanori Minamisawa (exterior RF)' },
+  'DEP-09': { generacion: '8S', anio: 2014, disenador: 'Dany Garand (exterior) · Jürgen Löffler (exterior senior)' },
+  'DEP-10': { generacion: 'A90', anio: 2019, disenador: 'Nobuo Nakamura (diseñador jefe del proyecto)' },
+};
+
+// Sliders de la rueda: se mueven en pulgadas, mm y %.
+const CONTROLES_RUEDA = [
+  { clave: 'llanta', nombre: 'Diámetro de llanta', min: 14, max: 22, paso: 1, unidad: ' pulgadas' },
+  { clave: 'neumatico', nombre: 'Ancho del neumático', min: 155, max: 335, paso: 5, unidad: ' mm' },
+  { clave: 'perfil', nombre: 'Perfil del neumático', min: 25, max: 80, paso: 5, unidad: ' %' }
+];
+
+// Sliders del auto: guardan mm y se leen en ruedas.
+const CONTROLES_PROPORCION = [
+  { clave: 'ejes', nombre: 'Distancia entre ejes', min: 2200, max: 3400 },
+  { clave: 'volDel', nombre: 'Voladizo delantero', min: 600, max: 1300 },
+  { clave: 'volTras', nombre: 'Voladizo trasero', min: 500, max: 1400 },
+  { clave: 'alto', nombre: 'Altura total', min: 1100, max: 2000 },
+  { clave: 'ancho', nombre: 'Ancho total', min: 1600, max: 2200, rango: 'rangoAncho', soloLibre: true },
+  // Altura libre al suelo: en la base de 40 autos va de 81 mm (Corvette) a 220 mm (Forester)
+  { clave: 'despeje', nombre: 'Altura libre al suelo', min: 70, max: 300, soloLibre: true },
+  { clave: 'capo', nombre: 'Altura del capó', min: 500, max: 1600, provisional: true },
+  { clave: 'parabrisas', nombre: 'Base del parabrisas (desde el eje delantero)', min: 50, max: 2000, provisional: true },
+  { clave: 'luneta', nombre: 'Base de la luneta (desde el eje trasero)', min: -2000, max: 1200, provisional: true }
+];
+
+// Sliders de frente y ruedas. La distancia entre ruedas sale de la base de 40 autos. La nariz, los hombros y
+// el techo parten de valores provisionales. medida() entrega el resultado en mm.
+// La curva de la nariz no pasa más allá del voladizo, para no chocar con la rueda.
+const largoNariz = (a) => Math.min(a.narizLargo, a.volDel * 0.95);
+
+const CONTROLES_FRENTE = [
+  { clave: 'trocha', nombre: 'Distancia entre ruedas delanteras', min: 1300, max: 1800, paso: 1, rango: 'rangoTrocha', soloLibre: true,
+    medida: (a) => a.trocha },
+  { clave: 'trochaTras', nombre: 'Distancia entre ruedas traseras', min: 1300, max: 1800, paso: 1, rango: 'rangoTrochaTras', soloLibre: true,
+    medida: (a) => a.trochaTras },
+  { clave: 'narizAncho', provisional: true, nombre: 'Ancho de la nariz', min: 40, max: 95, paso: 1, unidad: ' %',
+    medida: (a) => a.ancho * a.narizAncho / 100 },
+  { clave: 'narizLargo', provisional: true, nombre: 'Largo de la curva de la nariz', min: 200, max: 1100,
+    medida: (a) => largoNariz(a) },
+  { clave: 'hombros', provisional: true, nombre: 'Altura de los hombros', min: 35, max: 70, paso: 1, unidad: ' %',
+    medida: (a) => a.despeje + (a.alto - a.despeje) * a.hombros / 100 },
+  { clave: 'caderas', provisional: true, nombre: 'Caderas (ensanche trasero)', min: 0, max: 10, paso: 1, unidad: ' %',
+    medida: (a) => a.ancho * a.caderas / 200 },
+  { clave: 'techo', provisional: true, nombre: 'Ancho del techo', min: 55, max: 95, paso: 1, unidad: ' %',
+    medida: (a) => a.ancho * a.techo / 100 }
+];
+
+// 2) ESTADO: los valores actuales del auto ----------------------
+
+let tipo = 'sedan';
+let auto = {};
+
+// Diámetro exterior de la rueda en mm. Ej.: 215/55 R17
+const diametro = (a) => a.llanta * 25.4 + 2 * a.neumatico * a.perfil / 100;
+
+// Carga una tipología: pasa sus proporciones de ruedas a milímetros.
+function cargarTipologia(clave) {
+  tipo = clave;
+  auto = autoTipologia(clave);
+}
+
+// El auto de partida de una tipología, en mm
+function autoTipologia(clave) {
+  const t = TIPOLOGIAS[clave];
+  const D = diametro(t);
+  const auto = {
+    llanta: t.llanta, neumatico: t.neumatico, perfil: t.perfil, despeje: t.despeje,
+    ejes: t.ejes * D, volDel: t.volDel * D, volTras: t.volTras * D, alto: t.alto * D,
+    ancho: t.ancho, trocha: t.trocha, trochaTras: t.trochaTras,
+    narizAncho: 62, narizLargo: 660, hombros: 50, techo: 74, caderas: 3
+  };
+  // La curva parte con el largo que tenía la regla provisional
+  auto.narizLargo = reglaNariz(auto);
+  hitosDePartida(auto, clave);
+  return auto;
+}
+
+const reglaNariz = (a) => Math.round(Math.min((a.volDel + a.ejes + a.volTras) * 0.15, a.volDel * 0.8) / 5) * 5;
+
+// 3) FORMATO: escribir números en español ------------------------
+
+const dos = (n) => n.toFixed(2).replace('.', ',');
+const mm = (n) => Math.round(n).toLocaleString('es-CL') + ' mm';
+
+// 4) DIBUJO DEL PERFIL -------------------------------------------
+
+const ESCALA = 0.125;      // 1 mm del auto = 0,125 unidades del dibujo
+const SUELO = 330;         // altura de la línea de suelo en el dibujo
+// El eje delantero queda siempre en el mismo lugar del dibujo (x = 200).
+// Así, al arrastrar un punto, el auto no se corre bajo el puntero.
+const EJE_FIJO = 200;
+let INICIO = 44;           // donde parte la punta delantera; se recalcula en cada dibujo
+const fijarOrigen = (a) => { INICIO = EJE_FIJO - a.volDel * ESCALA; };
+
+const X = (v) => INICIO + v * ESCALA;
+const Y = (v) => SUELO - v * ESCALA;
+const fijo = (n) => n.toFixed(1);
+
+// Convierte la posición u de la silueta en milímetros a lo largo del auto.
+// De 0 a 1 es el voladizo delantero, de 1 a 2 entre ejes, de 2 a 3 el trasero.
+// Dónde empieza el parabrisas (base, adelante) y la luneta (base, atrás) en la
+// silueta de cada tipología, en la misma escala u. Se leyeron en las curvas
+// medidas en fotos: son el cambio de pendiente del capó y de la cola. Provisional.
+const HITOS = {
+  sedan: { parabrisas: 1.17, luneta: 2.0 },
+  hatch: { parabrisas: 1.14, luneta: 2.42 },
+  suv:   { parabrisas: 1.14, luneta: 2.42 },
+  sport: { parabrisas: 1.19, luneta: 2.25 }
+};
+
+// Valores de partida: los que tiene la silueta medida.
+// parabrisas: mm desde el eje delantero. luneta: mm desde el eje trasero (negativo = antes del eje).
+function hitosDePartida(a, t) {
+  const h = HITOS[t];
+  a.parabrisas = Math.round((h.parabrisas - 1) * a.ejes / 5) * 5;
+  a.luneta = Math.round((h.luneta <= 2 ? (h.luneta - 2) * a.ejes : (h.luneta - 2) * a.volTras) / 5) * 5;
+  a.capo = alturaCapoPartida(a, t);   // altura del capó en la base del parabrisas, en mm
+}
+
+// Mantiene el parabrisas y la luneta dentro del auto y en orden
+function acotarHitos(a) {
+  // El capó queda sobre el arco de la rueda (1,15 ruedas) y un poco bajo el techo
+  if (a.capo !== undefined) {
+    const minimo = Math.max(1.15 * diametro(a), a.despeje + (a.alto - a.despeje) * 0.3);
+    a.capo = Math.round(Math.min(a.alto * 0.9, Math.max(minimo, a.capo)));
+  }
+  a.parabrisas = Math.min(a.ejes * 0.6, Math.max(a.ejes * 0.03, a.parabrisas));
+  a.luneta = Math.min(a.volTras * 0.85, Math.max(a.parabrisas - a.ejes + a.ejes * 0.2, a.luneta));
+}
+
+// Posición en mm de un punto u de la silueta, ya estirada según el parabrisas y la luneta
+function posicionAuto(u, a, t = tipo) {
+  const h = HITOS[t], ejeDel = a.volDel, ejeTras = a.volDel + a.ejes, largo = ejeTras + a.volTras;
+  const nudos = [[0, 0], [1, ejeDel], [h.parabrisas, ejeDel + a.parabrisas]];
+  if (h.luneta > 2) nudos.push([2, ejeTras]);
+  nudos.push([h.luneta, ejeTras + a.luneta], [3, largo]);
+  for (let i = 0; i < nudos.length - 1; i++) {
+    const [u0, x0] = nudos[i], [u1, x1] = nudos[i + 1];
+    if (u <= u1) return x0 + (u - u0) / (u1 - u0) * (x1 - x0);
+  }
+  return largo;
+}
+
+function posicion(u, ejeDel, ejeTras, largo) {
+  if (u <= 1) return u * ejeDel;
+  if (u <= 2) return ejeDel + (u - 1) * (ejeTras - ejeDel);
+  return ejeTras + (u - 2) * (largo - ejeTras);
+}
+
+// Une puntos con una curva suave (curva de Bézier).
+function curva(puntos) {
+  const p = (q) => fijo(q[0]) + ' ' + fijo(q[1]);
+  let d = 'M' + p(puntos[0]);
+  for (let i = 0; i < puntos.length - 1; i++) {
+    const a = puntos[Math.max(0, i - 1)], b = puntos[i], c = puntos[i + 1];
+    const e = puntos[Math.min(puntos.length - 1, i + 2)];
+    d += ' C' + p([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6]) + ' ' +
+      p([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6]) + ' ' + p(c);
+  }
+  return d;
+}
+
+function rueda(cx, D, a) {
+  const cy = Y(D / 2);
+  return `<circle class="goma" cx="${fijo(cx)}" cy="${fijo(cy)}" r="${fijo(D / 2 * ESCALA)}"></circle>` +
+    `<circle class="llanta" cx="${fijo(cx)}" cy="${fijo(cy)}" r="${fijo(a.llanta * 25.4 / 2 * ESCALA)}"></circle>`;
+}
+
+function cota(x1, x2, y, valor, nombre) {
+  const m = (x1 + x2) / 2;
+  return `<path class="cota" d="M${fijo(x1)} ${y - 6}V${y + 6}M${fijo(x2)} ${y - 6}V${y + 6}M${fijo(x1)} ${y}H${fijo(x2)}"></path>` +
+    `<text class="valor" x="${fijo(m)}" y="${y + 24}">${valor}</text>` +
+    `<text class="rotulo" x="${fijo(m)}" y="${y + 42}">${nombre}</text>`;
+}
+
+// Alturas de la silueta, de 0 a 1, ajustadas para que el techo llegue a 1.
+// Alturas de la silueta sin el ajuste del capó. Si el auto es uno de los autos
+// reales trazados en fotos (a.silueta), se usa su propia curva; si no, la de su tipología.
+function alturasBase(t = tipo, a = null) {
+  const v = a && a.silueta && SILUETAS.autos[a.silueta] ? SILUETAS.autos[a.silueta] : SILUETAS.tipos[t].v;
+  const techo = Math.max.apply(null, v);
+  return v.map((n) => Math.max(0.05, n / techo));
+}
+
+function alturasSilueta(t = tipo, a = null) {
+  const base = alturasBase(t, a);
+  if (!a || a.capo === undefined) return base;
+
+  // Altura del capó: se sube o baja la línea del capó para que, en la base del
+  // parabrisas, la silueta mida a.capo. El cambio es pleno en el parabrisas,
+  // parcial en la nariz y se apaga suavemente al llegar al techo.
+  const u = SILUETAS.u, uc = HITOS[t].parabrisas;
+  const ic = u.reduce((m, x, i) => (Math.abs(x - uc) < Math.abs(u[m] - uc) ? i : m), 0);
+  const ur = u[base.findIndex((h) => h >= 0.97)];
+  const r = (a.capo / a.alto) / base[ic];
+  const suave = (s) => { const q = Math.min(1, Math.max(0, s)); return q * q * (3 - 2 * q); };
+  return base.map((h, i) => {
+    const w = u[i] <= uc ? 0.35 + 0.65 * suave(u[i] / uc) : 1 - suave((u[i] - uc) / (ur - uc));
+    return Math.min(1, Math.max(0.05, h * (1 + (r - 1) * w)));
+  });
+}
+const alturaCapoPartida = (a, t) => {
+  const u = SILUETAS.u, uc = HITOS[t].parabrisas;
+  const ic = u.reduce((m, x, i) => (Math.abs(x - uc) < Math.abs(u[m] - uc) ? i : m), 0);
+  return Math.round(alturasBase(t, a)[ic] * a.alto / 5) * 5;
+};
+
+// Por defecto dibuja el auto del estudiante; el modo prueba también
+// lo usa para dibujar el auto de referencia en otro recuadro.
+function dibujarPerfil(verRuedas, a = auto, t = tipo, destino = 'dibujo-perfil') {
+  fijarOrigen(a);
+  const D = diametro(a);
+  const ejeDel = a.volDel, ejeTras = a.volDel + a.ejes, largo = ejeTras + a.volTras, H = a.alto;
+  const s = SILUETAS.tipos[t];
+  const alturas = alturasSilueta(t, a);
+
+  // Contorno superior
+  let d = curva(SILUETAS.u.map((u, i) => [X(posicionAuto(u, a, t)), Y(alturas[i] * H)]));
+
+  // Contorno inferior, con los espacios para las ruedas
+  const g = a.despeje, R = 0.56 * D;
+  const dy = Math.min(R * 0.98, Math.abs(D / 2 - g));
+  const dx = Math.sqrt(R * R - dy * dy);
+  const r = fijo(R * ESCALA);
+  const p = (x, y) => fijo(X(x)) + ' ' + fijo(Y(y));
+  const bajoDel = Math.max(g + 0.04 * D, Math.min(s.b[1], alturas[0] * 0.85) * H);
+  const bajoTras = Math.max(g + 0.04 * D, Math.min(s.b[s.b.length - 2], alturas[alturas.length - 1] * 0.85) * H);
+  d += ' L' + p(largo - 0.03 * D, bajoTras);
+  d += ' L' + p(Math.min(largo - 0.08 * D, ejeTras + dx + 0.05 * D), g);
+  d += ' L' + p(ejeTras + dx, g);
+  d += ` A${r} ${r} 0 1 0 ` + p(ejeTras - dx, g);
+  d += ' L' + p(ejeDel + dx, g);
+  d += ` A${r} ${r} 0 1 0 ` + p(ejeDel - dx, g);
+  d += ' L' + p(Math.max(0.08 * D, ejeDel - dx - 0.05 * D), g);
+  d += ' L' + p(0.03 * D, bajoDel);
+  d += ' Z';
+
+  let h = `<line class="suelo" x1="0" x2="840" y1="${SUELO}" y2="${SUELO}"></line>`;
+  h += `<path class="cuerpo" d="${d}"></path>`;
+  h += rueda(X(ejeDel), D, a) + rueda(X(ejeTras), D, a);
+
+  if (verRuedas) {
+    // Ruedas completas que caben entre las dos ruedas del auto
+    const caben = Math.floor(a.ejes / D - 1 + 1e-6);
+    for (let k = 0; k < caben; k++) {
+      h += `<circle class="guia" cx="${fijo(X(ejeDel + D * (k + 1)))}" cy="${fijo(Y(D / 2))}" r="${fijo(D / 2 * ESCALA)}"></circle>`;
+    }
+    h += `<text class="ruedas-texto" x="${fijo(X((ejeDel + ejeTras) / 2))}" y="${fijo(Y(D) - 10)}">${dos(a.ejes / D - 1)} ruedas entre ruedas</text>`;
+    h += cota(X(0), X(ejeDel), SUELO + 14, dos(a.volDel / D), 'voladizo del.');
+    h += cota(X(ejeDel), X(ejeTras), SUELO + 14, dos(a.ejes / D), 'entre ejes');
+    h += cota(X(ejeTras), X(largo), SUELO + 14, dos(a.volTras / D), 'voladizo tras.');
+  }
+  document.getElementById(destino).innerHTML = h;
+}
+
+// 5) DIBUJO DEL FRENTE --------------------------------------------
+// Sección provisional. La misma regla dibuja el frente y arma el modelo 3D.
+
+// Recorre media sección del auto: desde el costado hasta el centro del techo.
+// h: medio ancho. base: donde parte el costado. sup: altura superior.
+// anchoTecho: ancho del techo como fracción del ancho total.
+function contornoSeccion(h, base, sup, hombros, altoMaximo, anchoTecho) {
+  const tope = Math.max(sup, base + 30);
+  const zona = Math.max(base, Math.min(hombros, tope - 30));
+  const a = tope - zona;
+  const avance = Math.min(1, a / Math.max(1, altoMaximo - hombros));
+  const t = 1 - (1 - anchoTecho) * avance;    // la cabina se angosta al subir
+  const puntos = [];
+
+  for (let i = 0; i < 3; i++) puntos.push([h, base + (zona - base) * i / 3]);
+
+  // Del hombro al techo: una curva de Bézier cúbica
+  const p0 = [h, zona], c1 = [h, zona + a * 0.3];
+  const c2 = [Math.min(h, h * t * 1.04), tope - a * 0.45], p3 = [h * t, tope - a * 0.1];
+  for (let i = 0; i < 10; i++) {
+    const u = i / 10, w = 1 - u;
+    puntos.push([0, 1].map((k) => w * w * w * p0[k] + 3 * w * w * u * c1[k] + 3 * w * u * u * c2[k] + u * u * u * p3[k]));
+  }
+  // Esquina redondeada del techo
+  const c = [h * t * 0.97, tope], p4 = [h * t * 0.78, tope];
+  for (let i = 0; i < 6; i++) {
+    const u = i / 6, w = 1 - u;
+    puntos.push([0, 1].map((k) => w * w * p3[k] + 2 * w * u * c[k] + u * u * p4[k]));
+  }
+  // Tramo plano hasta el centro
+  for (let i = 0; i < 6; i++) puntos.push([p4[0] * (1 - i / 5), tope]);
+  return puntos;
+}
+
+function dibujarFrente(verRuedas, a = auto, destino = 'dibujo-frente') {
+  const D = diametro(a);
+  const cx = 168, w = a.ancho / 2, H = a.alto, g = a.despeje;
+  const px = (v) => fijo(cx + v * ESCALA);
+  const hombros = g + (H - g) * a.hombros / 100;
+
+  const media = contornoSeccion(w, g + 90, H, hombros, H, a.techo / 100);
+  const subir = media.map((q) => `L${px(q[0])} ${fijo(Y(q[1]))}`).join(' ');
+  const bajar = media.slice().reverse().map((q) => `L${px(-q[0])} ${fijo(Y(q[1]))}`).join(' ');
+  const d = `M${px(-w * 0.9)} ${fijo(Y(g))} L${px(w * 0.9)} ${fijo(Y(g))} ` +
+    `Q${px(w)} ${fijo(Y(g))} ${px(w)} ${fijo(Y(g + 90))} ${subir} ${bajar} ` +
+    `Q${px(-w)} ${fijo(Y(g))} ${px(-w * 0.9)} ${fijo(Y(g))} Z`;
+
+  const ta = a.neumatico * ESCALA, alto = D * ESCALA;
+  const borde = a.trocha / 2;   // centro de cada rueda
+  const goma = (s) => `<rect class="goma" x="${fijo(cx + s * borde * ESCALA - ta / 2)}" y="${fijo(Y(D))}" width="${fijo(ta)}" height="${fijo(alto)}" rx="4"></rect>`;
+
+  let h = `<line class="suelo" x1="0" x2="360" y1="${SUELO}" y2="${SUELO}"></line>`;
+  h += goma(-1) + goma(1) + `<path class="cuerpo" d="${d}"></path>`;
+
+  if (verRuedas) {
+    h += cota(cx - w * ESCALA, cx + w * ESCALA, SUELO + 14, dos(a.ancho / D), 'ancho');
+    // Distancia entre los centros de las dos ruedas
+    const izq = fijo(cx - borde * ESCALA), der = fijo(cx + borde * ESCALA), yT = SUELO + 62;
+    h += `<path class="cota-trocha" d="M${izq} ${SUELO}V${yT + 6}M${der} ${SUELO}V${yT + 6}M${izq} ${yT}H${der}"></path>`;
+    h += `<text class="ruedas-texto" x="${cx}" y="${yT + 19}">entre ruedas ${dos(a.trocha / D)}</text>`;
+    const x = fijo(cx + w * ESCALA + 16), y1 = fijo(Y(0)), y2 = fijo(Y(H));
+    h += `<path class="cota" d="M${+x - 6} ${y1}H${+x + 6}M${+x - 6} ${y2}H${+x + 6}M${x} ${y1}V${y2}"></path>`;
+    h += `<text class="valor" x="${+x + 2}" y="${fijo(Y(H) - 10)}">${dos(a.alto / D)}</text>`;
+  }
+  document.getElementById(destino).innerHTML = h;
+}
+
+// 6) VISTA SUPERIOR ----------------------------------------------------
+
+// Ancho del auto en cada punto x, como fracción de su ancho total.
+// La vista superior y el modelo 3D usan esta misma regla.
+function plantaAuto(a) {
+  const largo = a.volDel + a.ejes + a.volTras;
+  const zonaDel = largoNariz(a);
+  const zonaTras = Math.min(largo * 0.11, a.volTras * 0.8);
+  const redondeo = (d) => Math.sqrt(Math.max(0, 1 - (1 - d) * (1 - d)));
+  const nariz = a.narizAncho / 100;
+  // Caderas: la carrocería es más ancha sobre las ruedas traseras que en la cintura.
+  // El ancho total es el de las caderas; el resto del auto se angosta en caderas %.
+  const c = (a.caderas || 0) / 100, ejeTras = a.volDel + a.ejes, zona = 0.9 * diametro(a);
+  const cadera = (x) => 1 - c * (1 - Math.exp(-(((x - ejeTras) / zona) ** 2)));
+  const base = (x) => {
+    if (x < zonaDel) return nariz + (1 - nariz) * redondeo(x / zonaDel);
+    if (largo - x < zonaTras) return 0.68 + 0.32 * redondeo((largo - x) / zonaTras);
+    return 1;
+  };
+  return (x) => base(x) * cadera(x);
+}
+
+function dibujarSuperior(verRuedas) {
+  const a = auto, D = diametro(a), largo = a.volDel + a.ejes + a.volTras;
+  fijarOrigen(a);
+  const cz = 165, planta = plantaAuto(a), w = a.ancho / 2;
+  const Z = (z) => cz + z * ESCALA;
+  const xs = [];
+  for (let i = 0; i <= 120; i++) xs.push(largo * i / 120);
+
+  const lado = xs.map((x) => `${fijo(X(x))} ${fijo(Z(w * planta(x)))}`);
+  const otro = xs.slice().reverse().map((x) => `${fijo(X(x))} ${fijo(Z(-w * planta(x)))}`);
+
+  let h = `<path class="cuerpo" d="M${lado.join(' L')} L${otro.join(' L')} Z"></path>`;
+
+  // Contorno del techo, donde la silueta supera la mitad de la cabina
+  const superior = SILUETAS.u.map((u, i) => [posicionAuto(u, a), alturasSilueta(tipo, a)[i] * a.alto]);
+  const hombros = a.despeje + (a.alto - a.despeje) * a.hombros / 100;
+  const limite = hombros + (a.alto - hombros) * 0.72;
+  const techo = xs.filter((x) => interpolar(superior, x) >= limite);
+  if (techo.length > 1) {
+    const r = a.techo / 100;
+    const ida = techo.map((x) => `${fijo(X(x))} ${fijo(Z(w * r * planta(x)))}`);
+    const vuelta = techo.slice().reverse().map((x) => `${fijo(X(x))} ${fijo(Z(-w * r * planta(x)))}`);
+    h += `<path class="techo-plano" d="M${ida.join(' L')} L${vuelta.join(' L')} Z"></path>`;
+  }
+
+  if (verRuedas) {
+    // Ruedas bajo la carrocería
+    const ancho = a.neumatico * ESCALA;
+    [[a.volDel, a.trocha], [a.volDel + a.ejes, a.trochaTras]].forEach(([x, trocha]) => [-1, 1].forEach((s) => {
+      h += `<rect class="guia" x="${fijo(X(x - D / 2))}" y="${fijo(Z(s * trocha / 2) - ancho / 2)}" width="${fijo(D * ESCALA)}" height="${fijo(ancho)}"></rect>`;
+    }));
+    // Medidas
+    const nariz = w * planta(0), xCota = X(0) - 14, xAncho = X(largo) + 14;
+    h += `<path class="cota" d="M${xCota} ${fijo(Z(-nariz))}V${fijo(Z(nariz))}M${xCota - 6} ${fijo(Z(-nariz))}h12M${xCota - 6} ${fijo(Z(nariz))}h12"></path>`;
+    h += `<text class="valor" x="${xCota - 6}" y="${fijo(Z(-nariz) - 9)}">${dos(2 * nariz / D)}</text>`;
+    h += `<path class="cota" d="M${fijo(xAncho)} ${fijo(Z(-w))}V${fijo(Z(w))}M${fijo(xAncho - 6)} ${fijo(Z(-w))}h12M${fijo(xAncho - 6)} ${fijo(Z(w))}h12"></path>`;
+    h += `<text class="valor" x="${fijo(xAncho + 2)}" y="${fijo(Z(-w) - 9)}">${dos(a.ancho / D)}</text>`;
+    h += cota(X(0), X(largoNariz(a)), 326, dos(largoNariz(a) / D), 'curva de la nariz');
+  }
+  document.getElementById('dibujo-superior').innerHTML = h;
+}
+
+// 7) MODELO 3D --------------------------------------------------------
+// Un modelo 3D es una lista de vértices (puntos) y caras (triángulos que los unen).
+// La carrocería se arma como un loft: secciones repetidas de adelante hacia atrás.
+// Ejes: x = largo, y = altura, z = ancho. Todas las medidas están en mm.
+
+function nuevaParte(nombre, material) {
+  return { nombre, material, vertices: [], caras: [] };
+}
+
+function area(a, b, c) {
+  const u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
+  const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  return Math.hypot(n[0], n[1], n[2]) / 2;
+}
+
+function agregarCara(parte, a, b, c) {
+  const v = parte.vertices;
+  if (area(v[a], v[b], v[c]) > 0.001) parte.caras.push([a, b, c]);
+}
+
+// Une una grilla de puntos con caras. filas: secciones; columnas: puntos de cada sección.
+function agregarMalla(parte, filas, invertir) {
+  const base = parte.vertices.length, n = filas[0].length;
+  filas.forEach((fila) => fila.forEach((q) => parte.vertices.push(q)));
+  const id = (i, j) => base + i * n + j;
+  for (let i = 0; i < filas.length - 1; i++) {
+    for (let j = 0; j < n - 1; j++) {
+      const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), d = id(i, j + 1);
+      if (invertir) { agregarCara(parte, a, c, b); agregarCara(parte, a, d, c); }
+      else { agregarCara(parte, a, b, c); agregarCara(parte, a, c, d); }
+    }
+  }
+}
+
+function interpolar(tabla, x) {
+  if (x <= tabla[0][0]) return tabla[0][1];
+  for (let i = 1; i < tabla.length; i++) {
+    if (x <= tabla[i][0]) {
+      const a = tabla[i - 1], b = tabla[i], t = (x - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * t;
+    }
+  }
+  return tabla[tabla.length - 1][1];
+}
+
+// Tapa el extremo delantero o trasero uniendo su contorno con un punto central.
+function agregarTapa(parte, contorno, invertir) {
+  const centro = [0, 1, 2].map((k) => contorno.reduce((s, q) => s + q[k], 0) / contorno.length);
+  const base = parte.vertices.length;
+  parte.vertices.push(centro);
+  contorno.forEach((q) => parte.vertices.push(q));
+  for (let i = 0; i < contorno.length; i++) {
+    const a = base + 1 + i, b = base + 1 + (i + 1) % contorno.length;
+    if (invertir) agregarCara(parte, base, b, a); else agregarCara(parte, base, a, b);
+  }
+}
+
+function crearCarroceria(a) {
+  const D = diametro(a), ejeDel = a.volDel, ejeTras = a.volDel + a.ejes, largo = ejeTras + a.volTras;
+  const H = a.alto, g = a.despeje, medioAncho = a.ancho / 2;
+  const s = SILUETAS.tipos[tipo], alturas = alturasSilueta(tipo, a);
+  const hombros = g + (H - g) * a.hombros / 100;
+
+  // Contornos del perfil: los mismos de la vista lateral
+  const superior = SILUETAS.u.map((u, i) => [posicionAuto(u, a), alturas[i] * H]);
+  const R = 0.56 * D, cy = D / 2;
+  const dy = Math.min(R * 0.98, Math.abs(cy - g)), dx = Math.sqrt(R * R - dy * dy);
+  const bajoDel = Math.max(g + 0.04 * D, Math.min(s.b[1], alturas[0] * 0.85) * H);
+  const bajoTras = Math.max(g + 0.04 * D, Math.min(s.b[s.b.length - 2], alturas[alturas.length - 1] * 0.85) * H);
+  const inferior = [[0, bajoDel], [Math.max(0.08 * D, ejeDel - dx - 0.05 * D), g],
+    [Math.min(largo - 0.08 * D, ejeTras + dx + 0.05 * D), g], [largo, bajoTras]];
+
+  // Posiciones de las secciones: más densas alrededor de las ruedas
+  const paradas = [];
+  for (let i = 0; i <= 120; i++) paradas.push(largo * i / 120);
+  [ejeDel, ejeTras].forEach((centro) => {
+    for (let i = 0; i <= 40; i++) paradas.push(centro - dx * Math.cos(Math.PI * i / 40));
+  });
+  const xs = paradas.filter((x) => x >= 0 && x <= largo).sort((m, n) => m - n)
+    .filter((x, i, lista) => i === 0 || x - lista[i - 1] > 0.5);
+
+  // El auto se angosta suavemente en los extremos, visto desde arriba
+  const planta = plantaAuto(a);
+
+  // Cubierta de la rueda: el arco que se ve en la vista lateral
+  const arco = (x) => [ejeDel, ejeTras].reduce((m, c) =>
+    (Math.abs(x - c) < R ? Math.max(m, cy + Math.sqrt(R * R - (x - c) * (x - c))) : m), 0);
+
+  const piso = [], pared = [], cielo = [], costado = [];
+  const interiorRueda = Math.min(a.trocha, a.trochaTras) / 2 - a.neumatico / 2 - 40;
+  xs.forEach((x) => {
+    const h = medioAncho * planta(x), inf = interpolar(inferior, x), sup = interpolar(superior, x);
+    const tope = Math.max(sup, inf + 30);
+    const interior = Math.max(40, Math.min(interiorRueda, h - 20));
+    const techoRueda = Math.max(inf, Math.min(arco(x), tope - 40));
+    piso.push([0, 1, 2, 3].map((i) => [x, inf, interior * i / 3]));
+    pared.push([[x, inf, interior], [x, techoRueda, interior]]);
+    cielo.push([0, 1, 2].map((i) => [x, techoRueda, interior + (h - interior) * i / 2]));
+    costado.push(contornoSeccion(h, techoRueda, sup, hombros, H, a.techo / 100).map((q) => [x, q[1], q[0]]));
+  });
+
+  const parte = nuevaParte('carroceria', 'cuerpo');
+  const espejo = (filas) => filas.map((f) => f.map((q) => [q[0], q[1], -q[2]]));
+  [piso, pared, cielo, costado].forEach((filas) => {
+    agregarMalla(parte, filas, false);
+    agregarMalla(parte, espejo(filas), true);
+  });
+
+  // Tapas delantera y trasera
+  const contorno = (i) => {
+    const derecha = [].concat(piso[i], pared[i], cielo[i], costado[i]);
+    const unica = derecha.filter((q, n) => n === 0 || Math.hypot(q[1] - derecha[n - 1][1], q[2] - derecha[n - 1][2]) > 0.01);
+    const izquierda = unica.slice(1, -1).reverse().map((q) => [q[0], q[1], -q[2]]);
+    return unica.concat(izquierda);
+  };
+  agregarTapa(parte, contorno(0), false);
+  agregarTapa(parte, contorno(xs.length - 1), true);
+  return parte;
+}
+
+function crearCilindro(nombre, material, x, y, zCentro, radio, ancho) {
+  const parte = nuevaParte(nombre, material), lados = 40;
+  const anillo = (z) => {
+    const f = [];
+    for (let i = 0; i <= lados; i++) {
+      const t = 2 * Math.PI * i / lados;
+      f.push([x + radio * Math.cos(t), y + radio * Math.sin(t), z]);
+    }
+    return f;
+  };
+  agregarMalla(parte, [anillo(zCentro - ancho / 2), anillo(zCentro + ancho / 2)], true);
+  agregarTapa(parte, anillo(zCentro + ancho / 2).slice(0, -1), false);
+  agregarTapa(parte, anillo(zCentro - ancho / 2).slice(0, -1), true);
+  return parte;
+}
+
+function crearModelo(a) {
+  const D = diametro(a), ejes = [['del', a.volDel, a.trocha], ['tras', a.volDel + a.ejes, a.trochaTras]];
+  const partes = [crearCarroceria(a)];
+  ejes.forEach(([eje, x, trocha]) => {
+    const zRueda = trocha / 2;
+    [['der', 1], ['izq', -1]].forEach(([lado, signo]) => {
+      partes.push(crearCilindro(`neumatico_${eje}_${lado}`, 'goma', x, D / 2, signo * zRueda, D / 2, a.neumatico));
+      partes.push(crearCilindro(`llanta_${eje}_${lado}`, 'llanta', x, D / 2, signo * zRueda, a.llanta * 25.4 / 2, a.neumatico + 8));
+    });
+  });
+  return partes;
+}
+
+// Convierte el modelo al formato OBJ, un archivo de texto que abren Blender y Rhino.
+// Las líneas v guardan vértices y las líneas f guardan caras.
+// El OBJ no guarda unidades: Blender lee cada número como metros.
+// Por eso el modelo, que la app calcula en mm, se escribe en metros (mm / 1000).
+function aOBJ(partes, nombreAuto) {
+  const lineas = ['# Stance · Estudio de proporciones', `# Auto: ${nombreAuto}`,
+    '# Unidades: metros (1 = 1 m). En Rhino con documento en mm, escalar por 1000.', ''];
+  let total = 0;
+  partes.forEach((parte) => {
+    const indice = new Map(), mapa = [];
+    lineas.push(`o ${parte.nombre}`);
+    parte.vertices.forEach((q, i) => {
+      // Se redondea primero a 0,1 mm (así se unen los puntos repetidos) y luego se pasa a metros
+      const clave = q.map((n) => (Number(n.toFixed(1)) / 1000).toFixed(4)).join(' ');
+      if (!indice.has(clave)) {
+        indice.set(clave, ++total);
+        lineas.push('v ' + clave);
+      }
+      mapa[i] = indice.get(clave);
+    });
+    parte.caras.forEach((c) => lineas.push(`f ${mapa[c[0]]} ${mapa[c[1]]} ${mapa[c[2]]}`));
+    lineas.push('');
+  });
+  return lineas.join('\n');
+}
+
+// 8) VISOR 3D: muestra el modelo en pantalla con Three.js ---------------
+
+const visor = { escena: null, camara: null, render: null, controles: null, grupo: null, suelo: null };
+
+function colorCSS(nombre) {
+  return new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue(nombre).trim());
+}
+
+function dibujarVisor() {
+  if (!visor.render) return;
+  visor.suelo.visible = visor.camara.position.y >= 0;   // bajo el auto, el suelo se oculta
+  visor.camara.updateMatrixWorld();
+  girarCubo();
+  visor.render.render(visor.escena, visor.camara);
+}
+
+function ajustarVisor() {
+  if (!visor.render) return;
+  const caja = porId('visor-3d');
+  visor.render.setSize(caja.clientWidth, caja.clientHeight, false);
+  // Encuadre: la cámara paralela muestra un rectángulo de medidas fijas
+  const aspecto = caja.clientWidth / Math.max(1, caja.clientHeight);
+  const medio = Math.max(visor.tamano * 0.42, visor.tamano * 0.72 / aspecto);
+  visor.medio = medio;
+  visor.orto.left = -medio * aspecto;
+  visor.orto.right = medio * aspecto;
+  visor.orto.top = medio;
+  visor.orto.bottom = -medio;
+  visor.orto.updateProjectionMatrix();
+  visor.persp.aspect = aspecto;
+  visor.persp.updateProjectionMatrix();
+  dibujarVisor();
+}
+
+const ANGULO_PERSPECTIVA = 28;   // grados de apertura vertical de la cámara
+
+// Distancia a la que la perspectiva encuadra lo mismo que la ortográfica
+const distanciaPara = (medioVisible) => medioVisible / Math.tan(ANGULO_PERSPECTIVA / 2 * Math.PI / 180);
+
+// Ubica la cámara activa en una dirección, con el auto encuadrado completo.
+function encuadrar(direccion) {
+  const objetivo = visor.controles.target;
+  const rumbo = direccion.clone().normalize();
+  if (visor.camara === visor.orto) {
+    visor.orto.zoom = 1;
+    visor.orto.position.copy(objetivo).addScaledVector(rumbo, visor.tamano * 2.5);
+    visor.orto.updateProjectionMatrix();
+  } else {
+    visor.persp.position.copy(objetivo).addScaledVector(rumbo, distanciaPara(visor.medio));
+  }
+  visor.controles.update();
+}
+
+// Cambia de cámara sin mover el punto de vista ni el tamaño aparente del auto.
+function cambiarProyeccion(tipo) {
+  porId('ver-ortografica').setAttribute('aria-pressed', String(tipo === 'orto'));
+  porId('ver-perspectiva').setAttribute('aria-pressed', String(tipo === 'persp'));
+  const nueva = tipo === 'orto' ? visor.orto : visor.persp;
+  if (!visor.render || nueva === visor.camara) return;
+
+  const objetivo = visor.controles.target;
+  const rumbo = visor.camara.position.clone().sub(objetivo);
+  const visible = visor.camara === visor.orto
+    ? visor.medio / visor.orto.zoom
+    : rumbo.length() / distanciaPara(1);
+  rumbo.normalize();
+
+  if (nueva === visor.orto) {
+    visor.orto.zoom = visor.medio / visible;
+    visor.orto.position.copy(objetivo).addScaledVector(rumbo, visor.tamano * 2.5);
+    visor.orto.updateProjectionMatrix();
+  } else {
+    visor.persp.position.copy(objetivo).addScaledVector(rumbo, distanciaPara(visible));
+  }
+  visor.camara = nueva;
+  visor.controles.object = nueva;
+  visor.controles.update();
+  dibujarVisor();
+}
+
+function iniciarVisor() {
+  const caja = porId('visor-3d');
+  visor.render = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  visor.render.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  caja.appendChild(visor.render.domElement);
+
+  visor.escena = new THREE.Scene();
+  // Dos cámaras. Ortográfica: líneas paralelas, como la isométrica de Inventor.
+  // Perspectiva: lo lejano se ve más pequeño, como en una foto.
+  visor.orto = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  visor.persp = new THREE.PerspectiveCamera(ANGULO_PERSPECTIVA, 16 / 9, 0.1, 100);
+  visor.camara = visor.orto;
+  visor.escena.add(new THREE.HemisphereLight(0xffffff, 0x7d8572, 0.62));
+  const sol = new THREE.DirectionalLight(0xffffff, 0.42);
+  sol.position.set(-3, 5, 4);
+  visor.escena.add(sol);
+
+  visor.controles = new THREE.OrbitControls(visor.camara, visor.render.domElement);
+  visor.controles.enableDamping = false;
+  visor.controles.addEventListener('change', dibujarVisor);
+
+  new ResizeObserver(ajustarVisor).observe(caja);
+}
+
+function mostrarModelo(partes, a) {
+  if (!visor.render) iniciarVisor();
+  visor.escena.background = colorCSS('--plano');
+
+  const limpiar = (objeto) => {
+    if (!objeto) return;
+    visor.escena.remove(objeto);
+    objeto.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+    });
+  };
+  limpiar(visor.grupo);
+  limpiar(visor.suelo);
+
+  const colores = {
+    cuerpo: colorCSS('--carroceria'), goma: colorCSS('--neumatico'), llanta: colorCSS('--llanta')
+  };
+  const largo = a.volDel + a.ejes + a.volTras, D = diametro(a), metro = 0.001;
+
+  visor.grupo = new THREE.Group();
+  partes.forEach((parte) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(parte.vertices.flat(), 3));
+    g.setIndex(parte.caras.flat());
+    g.computeVertexNormals();
+    const m = new THREE.MeshStandardMaterial({ color: colores[parte.material], roughness: 0.55, metalness: 0.05 });
+    const malla = new THREE.Mesh(g, m);
+    malla.userData.material = parte.material; // para recolorear al cambiar de modo
+    visor.grupo.add(malla);
+  });
+  visor.grupo.scale.setScalar(metro);
+  visor.grupo.position.x = -largo / 2 * metro;
+  visor.escena.add(visor.grupo);
+
+  // Cada cuadro del suelo mide una rueda
+  const cuadros = Math.ceil(10000 / D);
+  visor.medidaSuelo = [cuadros * D * metro, cuadros];
+  crearSuelo();
+
+  const c = largo * metro;
+  visor.tamano = c;
+  visor.controles.target.set(0, a.alto * 0.45 * metro, 0);
+  visor.inicio = new THREE.Vector3(-c * 1.2, c * 0.5, c * 1.5);
+  ajustarVisor();
+  encuadrar(visor.inicio);
+  dibujarVisor();
+}
+
+// 9) CUBO DE VISTAS ----------------------------------------------------
+// Cada cara se divide en 9 zonas: centro = vista de cara, borde y esquina = vista
+// intermedia. La dirección es desde dónde mira la cámara, respecto del centro del auto.
+// En este modelo, la nariz del auto apunta hacia -x.
+
+const CARAS = [
+  { nombre: 'FRENTE', normal: [-1, 0, 0], derecha: [0, 0, 1], arriba: [0, 1, 0], css: 'rotateY(-90deg)' },
+  { nombre: 'ATRÁS', normal: [1, 0, 0], derecha: [0, 0, -1], arriba: [0, 1, 0], css: 'rotateY(90deg)' },
+  { nombre: 'IZQ', normal: [0, 0, 1], derecha: [1, 0, 0], arriba: [0, 1, 0], css: '' },
+  { nombre: 'DER', normal: [0, 0, -1], derecha: [-1, 0, 0], arriba: [0, 1, 0], css: 'rotateY(180deg)' },
+  { nombre: 'ARRIBA', normal: [0, 1, 0], derecha: [1, 0, 0], arriba: [0, 0, -1], css: 'rotateX(90deg)' },
+  { nombre: 'ABAJO', normal: [0, -1, 0], derecha: [1, 0, 0], arriba: [0, 0, 1], css: 'rotateX(-90deg)' }
+];
+
+function crearCubo() {
+  const cubo = porId('cubo');
+  CARAS.forEach((cara) => {
+    const placa = document.createElement('div');
+    placa.className = 'cara';
+    placa.style.transform = `${cara.css} translateZ(38.5px)`;
+    for (let fila = 1; fila >= -1; fila--) {
+      for (let col = -1; col <= 1; col++) {
+        const direccion = [0, 1, 2].map((k) => cara.normal[k] + col * cara.derecha[k] + fila * cara.arriba[k]);
+        const b = document.createElement('button');
+        b.type = 'button';
+        const centro = col === 0 && fila === 0;
+        b.tabIndex = centro ? 0 : -1;
+        const esquina = col !== 0 && fila !== 0;
+        b.setAttribute('aria-label', centro ? `Vista ${cara.nombre.toLowerCase()}` : esquina ? 'Vista isométrica' : 'Vista intermedia');
+        b.dataset.direccion = direccion.join(',');
+        b.addEventListener('click', () => irAVista(direccion));
+        // Al pasar el mouse se ilumina la zona completa: una esquina toca 3 caras y un borde 2
+        const marcar = (activa) => document.querySelectorAll(`.cara button[data-direccion="${b.dataset.direccion}"]`)
+          .forEach((zona) => zona.classList.toggle('activa', activa));
+        b.addEventListener('pointerenter', () => marcar(true));
+        b.addEventListener('pointerleave', () => marcar(false));
+        b.addEventListener('focus', () => marcar(true));
+        b.addEventListener('blur', () => marcar(false));
+        placa.appendChild(b);
+      }
+    }
+    const nombre = document.createElement('span');
+    nombre.className = 'cara-nombre';
+    nombre.textContent = cara.nombre;
+    placa.appendChild(nombre);
+    cubo.appendChild(placa);
+  });
+  porId('vista-inicio').addEventListener('click', () => { encuadrar(visor.inicio); dibujarVisor(); });
+  porId('ver-ortografica').addEventListener('click', () => cambiarProyeccion('orto'));
+  porId('ver-perspectiva').addEventListener('click', () => cambiarProyeccion('persp'));
+}
+
+// Copia la rotación de la cámara en el cubo. CSS mide y hacia abajo y 3D hacia arriba.
+function girarCubo() {
+  const e = visor.camara.matrixWorldInverse.elements;
+  const s = [1, -1, 1, 1];
+  const m = [];
+  for (let col = 0; col < 3; col++) {
+    for (let fila = 0; fila < 3; fila++) m.push(e[col * 4 + fila] * s[col] * s[fila]);
+    m.push(0);
+  }
+  m.push(0, 0, 0, 1);
+  porId('cubo').style.transform = `matrix3d(${m.map((n) => n.toFixed(5)).join(',')})`;
+}
+
+// Lleva la cámara a una dirección con una transición corta.
+function irAVista(direccion) {
+  const objetivo = visor.controles.target;
+  const inicio = new THREE.Spherical().setFromVector3(visor.camara.position.clone().sub(objetivo));
+  const destino = new THREE.Spherical().setFromVector3(new THREE.Vector3().fromArray(direccion));
+  destino.radius = inicio.radius;
+  destino.makeSafe();
+  if (Math.abs(direccion[0]) < 1e-6 && Math.abs(direccion[2]) < 1e-6) destino.theta = 0;  // vista recta desde arriba o abajo
+
+  let giro = destino.theta - inicio.theta;
+  if (giro > Math.PI) giro -= 2 * Math.PI;
+  if (giro < -Math.PI) giro += 2 * Math.PI;
+
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duracion = quieto ? 0 : 350, comienzo = performance.now();
+  const paso = (ahora) => {
+    const t = duracion ? Math.min(1, (ahora - comienzo) / duracion) : 1;
+    const suave = t * t * (3 - 2 * t);
+    const lugar = new THREE.Spherical(inicio.radius, inicio.phi + (destino.phi - inicio.phi) * suave, inicio.theta + giro * suave);
+    visor.camara.position.setFromSpherical(lugar).add(objetivo);
+    visor.controles.update();
+    if (t < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+// 10) COMPILAR: reúne las vistas y el modelo del auto actual -------------
+
+let compilado = null;
+
+const huellaAuto = () => JSON.stringify([tipo, auto]);
+
+// Suelo del visor: una cuadrícula donde cada cuadro mide una rueda
+function crearSuelo() {
+  if (visor.suelo) {
+    visor.escena.remove(visor.suelo);
+    visor.suelo.geometry.dispose();
+    visor.suelo.material.dispose();
+  }
+  const [tamano, cuadros] = visor.medidaSuelo;
+  visor.suelo = new THREE.GridHelper(tamano, cuadros, colorCSS('--tinta-suave'), colorCSS('--linea'));
+  visor.escena.add(visor.suelo);
+}
+
+// 12) MODO CLARO U OSCURO --------------------------------------------
+// El modo se guarda como atributo data-theme en <html>. El CSS cambia
+// todas sus variables de color según ese atributo. El visor 3D no lee
+// el CSS por sí solo, así que se recolorea a mano.
+function aplicarTema(tema) {
+  document.documentElement.dataset.theme = tema;
+  document.querySelectorAll('button[data-tema]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.tema === tema));
+  });
+  try { localStorage.setItem('tema', tema); } catch (e) { /* sin memoria del navegador: no pasa nada */ }
+
+  if (!visor.render) return;
+  visor.escena.background = colorCSS('--plano');
+  const colores = { cuerpo: '--carroceria', goma: '--neumatico', llanta: '--llanta' };
+  if (visor.grupo) visor.grupo.traverse((o) => {
+    if (o.isMesh) o.material.color = colorCSS(colores[o.userData.material]);
+  });
+  if (visor.medidaSuelo) crearSuelo();
+  dibujarVisor();
+}
+
+function temaInicial() {
+  let guardado = null;
+  try { guardado = localStorage.getItem('tema'); } catch (e) { /* ignorar */ }
+  if (guardado === 'light' || guardado === 'dark') return guardado;
+  // Si nunca eligió, se usa el modo del computador
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function compilar() {
+  const partes = crearModelo(auto);
+  compilado = {
+    huella: huellaAuto(),
+    obj: aOBJ(partes, TIPOLOGIAS[tipo].nombre),
+    archivo: `${TIPOLOGIAS[tipo].nombre.toLowerCase().replace('á', 'a').replace('é', 'e')}-compilado.obj`
+  };
+  porId('vista-lateral').innerHTML = porId('dibujo-perfil').innerHTML;
+  porId('vista-frontal').innerHTML = porId('dibujo-frente').innerHTML;
+  porId('vista-superior').innerHTML = porId('dibujo-superior').innerHTML;
+  porId('resultado').hidden = false;
+
+  try {
+    mostrarModelo(partes, auto);
+  } catch (error) {
+    porId('visor-3d').innerHTML = '<p class="sin-3d">Este navegador no pudo mostrar el modelo 3D. Prueba con Chrome o Edge actualizado. El OBJ se puede descargar igual.</p>';
+  }
+  actualizarEstado();
+  porId('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function actualizarEstado() {
+  if (!compilado) return;
+  const vigente = compilado.huella === huellaAuto();
+  const estado = porId('estado-compilado');
+  estado.textContent = vigente
+    ? 'El resultado coincide con los controles actuales.'
+    : 'Cambiaste los controles. Presiona Compilar para actualizar el resultado.';
+  estado.classList.toggle('aviso', !vigente);
+}
+
+// Crea un archivo en la memoria del navegador y lo descarga.
+function descargarOBJ() {
+  if (!compilado) return;
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(new Blob([compilado.obj], { type: 'text/plain' }));
+  enlace.download = compilado.archivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+}
+
+// 11) INTERFAZ: construir y actualizar lo que se ve -------------------
+
+const porId = (id) => document.getElementById(id);
+
+function crearControl(c, contenedor) {
+  const caja = document.createElement('div');
+  // Los controles provisionales y los de la rueda no se usan en el modo prueba
+  caja.className = 'control' + (c.provisional || c.soloLibre ? ' solo-libre' : '');
+  caja.innerHTML = `<div class="fila"><label for="s-${c.clave}">${c.nombre}</label><output id="v-${c.clave}" for="s-${c.clave}"></output></div>` +
+    `<input type="range" id="s-${c.clave}" min="${c.min}" max="${c.max}" step="${c.paso || 5}">` +
+    (c.paso && !c.medida ? '' : `<small id="m-${c.clave}"></small>`);
+  contenedor.appendChild(caja);
+  // "input" ocurre cada vez que el estudiante mueve el slider
+  porId('s-' + c.clave).addEventListener('input', (e) => {
+    if (c.clave === 'despeje') cambiarDespeje(auto, Number(e.target.value));
+    else auto[c.clave] = Number(e.target.value);
+    actualizar();
+  });
+}
+
+function crearInterfaz() {
+  CONTROLES_RUEDA.forEach((c) => crearControl(c, porId('controles-rueda')));
+  CONTROLES_PROPORCION.forEach((c) => crearControl(c, porId('controles-proporcion')));
+  CONTROLES_FRENTE.forEach((c) => crearControl(c, porId('controles-frente')));
+
+  Object.keys(TIPOLOGIAS).forEach((clave) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.tipo = clave;
+    b.textContent = TIPOLOGIAS[clave].nombre;
+    b.addEventListener('click', () => { cargarTipologia(clave); actualizar(); });
+    porId('tipologias').appendChild(b);
+  });
+
+  porId('ver-ruedas').addEventListener('change', actualizar);
+  porId('volver').addEventListener('click', () => { cargarTipologia(tipo); actualizar(); });
+  porId('compilar').addEventListener('click', compilar);
+  crearCubo();
+  porId('descargar-obj').addEventListener('click', descargarOBJ);
+  document.querySelectorAll('button[data-tema]').forEach((b) => {
+    b.addEventListener('click', () => aplicarTema(b.dataset.tema));
+  });
+  aplicarTema(temaInicial());
+  Object.keys(TIRADORES).forEach(activarTiradores);
+  window.addEventListener('resize', () => { if (pantalla !== 'inicio') actualizar(); igualarReferencia(); });
+  porId('revisar').addEventListener('click', revisarRonda);
+  porId('siguiente').addEventListener('click', siguienteRonda);
+  porId('prueba-otra').addEventListener('click', iniciarPrueba);
+  porId('ventana-continuar').addEventListener('click', cerrarPreguntaAuto);
+}
+
+// Texto con el rango de autos reales de la tipología actual
+function rangoReal(c) {
+  if (!c.rango || pantalla === 'prueba') return '';
+  const [desde, hasta] = TIPOLOGIAS[tipo][c.rango];
+  return ` · real ${desde.toLocaleString('es-CL')}–${hasta.toLocaleString('es-CL')}`;
+}
+
+function actualizar() {
+  if (pantalla === 'prueba') auto.narizLargo = reglaNariz(auto);
+  acotarHitos(auto);
+  const a = auto, D = diametro(a), largo = a.volDel + a.ejes + a.volTras;
+
+  CONTROLES_RUEDA.forEach((c) => {
+    porId('s-' + c.clave).value = a[c.clave];
+    porId('v-' + c.clave).textContent = a[c.clave] + c.unidad;
+  });
+  CONTROLES_PROPORCION.forEach((c) => {
+    porId('s-' + c.clave).value = a[c.clave];
+    porId('v-' + c.clave).textContent = dos(a[c.clave] / D) + ' ruedas';
+    porId('m-' + c.clave).textContent = mm(a[c.clave]) + rangoReal(c);
+  });
+
+  CONTROLES_FRENTE.forEach((c) => {
+    porId('s-' + c.clave).value = a[c.clave];
+    const enRuedas = dos(c.medida(a) / D) + ' ruedas';
+    porId('v-' + c.clave).textContent = c.unidad ? a[c.clave] + c.unidad : enRuedas;
+    const limitada = c.clave === 'narizLargo' && a.narizLargo > largoNariz(a) ? ' · limitada por el voladizo' : '';
+    porId('m-' + c.clave).textContent = (c.unidad ? `${enRuedas} · ${mm(c.medida(a))}` : mm(c.medida(a))) + rangoReal(c) + limitada;
+  });
+
+  document.querySelectorAll('#tipologias button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo));
+  });
+
+  const datos = [
+    ['Rueda', mm(D), `${a.neumatico}/${a.perfil} R${a.llanta}`],
+    ['Largo total', dos(largo / D) + ' ruedas', mm(largo)],
+    ...(pantalla === 'prueba' ? [] : [['Alto ÷ ancho', dos(a.alto / a.ancho), 'relación de frente']]),
+    ['Largo ÷ alto', dos(largo / a.alto), 'relación de perfil']
+  ];
+  porId('medidas').innerHTML = datos.map((f) =>
+    `<div class="medida"><span>${f[0]}</span><strong>${f[1]}</strong><span>${f[2]}</span></div>`).join('');
+
+  porId('nota').innerHTML = `<b>${TIPOLOGIAS[tipo].nombre}.</b> ${TIPOLOGIAS[tipo].idea} ` +
+    'El ancho y la distancia entre ruedas vienen de 10 autos reales. La nariz, los hombros, las caderas y el techo parten de valores provisionales.';
+
+  const ver = porId('ver-ruedas').checked;
+  dibujarPerfil(ver);
+  dibujarFrente(ver);
+  dibujarSuperior(ver);
+  Object.keys(TIRADORES).forEach(agregarTiradores);
+  actualizarEstado();
+}
+
+// 12b) PUNTOS PARA ARRASTRAR SOBRE EL DIBUJO --------------------------
+// Cada punto cambia una medida del auto. pos() dice dónde se dibuja el punto
+// y valor() convierte la posición del puntero en la nueva medida.
+// eje: 'x' se arrastra de lado, 'y' de arriba abajo.
+const CX_FRENTE = 168, CZ_SUPERIOR = 165;
+const alturaHombros = (a) => a.despeje + (a.alto - a.despeje) * a.hombros / 100;
+
+// Posición x a lo largo del auto donde la silueta es más alta (el techo)
+function xTecho(a) {
+  const h = alturasSilueta(tipo, a), i = h.indexOf(Math.max.apply(null, h));
+  return posicionAuto(SILUETAS.u[i], a);
+}
+
+// Trazos de las partes que se pueden tomar. Cada función entrega una lista de
+// puntos [x, y] del dibujo; la línea se resalta al pasar el mouse.
+function puntosSilueta(a, t = tipo) {
+  const al = alturasSilueta(t, a);
+  return SILUETAS.u.map((u, i) => ({ x: X(posicionAuto(u, a, t)), y: Y(al[i] * a.alto), u, h: al[i] }));
+}
+const indiceCercano = (lista, u) => lista.reduce((m, q, i) => (Math.abs(q.u - u) < Math.abs(lista[m].u - u) ? i : m), 0);
+const tramoTecho = (s) => [s.findIndex((q) => q.h >= 0.97), s.length - 1 - s.slice().reverse().findIndex((q) => q.h >= 0.97)];
+const tramo = (s, i0, i1) => s.slice(Math.min(i0, i1), Math.max(i0, i1) + 1).map((q) => [q.x, q.y]);
+const circulo = (cx, cy, r) => ({ circulo: [cx, cy, r] });
+const rectangulo = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+const medio = (pts) => pts[Math.floor(pts.length / 2)];
+
+function seccionFrente(a) {
+  const w = a.ancho / 2;
+  return contornoSeccion(w, a.despeje + 90, a.alto, alturaHombros(a), a.alto, a.techo / 100);
+}
+
+const TIRADORES = {
+  'dibujo-perfil': [
+    { clave: 'volDel', nombre: 'Voladizo delantero', eje: 'x',
+      linea: (a) => { const s = puntosSilueta(a); return s.filter((q) => q.u <= 0.34).map((q) => [q.x, q.y]).reverse().concat([[X(0), Y(a.alto * 0.25)]]); },
+      pos: (a) => [X(0), Y(a.alto * 0.32)], valor: (p) => (EJE_FIJO - p.x) / ESCALA },
+    { clave: 'capo', nombre: 'Altura del capó', eje: 'y', provisional: true,
+      linea: (a) => { const s = puntosSilueta(a); return tramo(s, indiceCercano(s, 0.42), indiceCercano(s, HITOS[tipo].parabrisas)); },
+      pos: (a) => [X(a.volDel + a.parabrisas), Y(a.capo)], valor: (p) => (SUELO - p.y) / ESCALA },
+    { clave: 'parabrisas', nombre: 'Base del parabrisas', eje: 'x', provisional: true,
+      linea: (a) => { const s = puntosSilueta(a); return tramo(s, indiceCercano(s, HITOS[tipo].parabrisas), tramoTecho(s)[0]); },
+      pos: (a) => medio(TIRADORES['dibujo-perfil'].find((d) => d.clave === 'parabrisas').linea(a)), valor: (p) => (p.x - EJE_FIJO) / ESCALA },
+    { clave: 'alto', nombre: 'Altura total', eje: 'y',
+      linea: (a) => { const s = puntosSilueta(a), [i0, i1] = tramoTecho(s); return tramo(s, i0, i1); },
+      pos: (a) => [X(xTecho(a)), Y(a.alto)], valor: (p) => (SUELO - p.y) / ESCALA },
+    { clave: 'luneta', nombre: 'Base de la luneta', eje: 'x', provisional: true,
+      linea: (a) => { const s = puntosSilueta(a); return tramo(s, tramoTecho(s)[1], indiceCercano(s, HITOS[tipo].luneta)); },
+      pos: (a) => medio(TIRADORES['dibujo-perfil'].find((d) => d.clave === 'luneta').linea(a)), valor: (p, a) => (p.x - X(a.volDel + a.ejes)) / ESCALA },
+    { clave: 'volTras', nombre: 'Voladizo trasero', eje: 'x',
+      linea: (a) => { const s = puntosSilueta(a), f = s.filter((q) => q.u >= 2.66).map((q) => [q.x, q.y]); return f.concat([[f[f.length - 1][0], Y(a.alto * 0.3)]]); },
+      pos: (a) => [X(a.volDel + a.ejes + a.volTras), Y(a.alto * 0.45)],
+      valor: (p, a) => (p.x - X(a.volDel + a.ejes)) / ESCALA },
+    { clave: 'despeje', nombre: 'Altura libre al suelo', eje: 'y', soloLibre: true,
+      linea: (a) => {
+        const D = diametro(a), R = 0.56 * D, dy = Math.min(R * 0.98, Math.abs(D / 2 - a.despeje)), dx = Math.sqrt(R * R - dy * dy);
+        return [[X(a.volDel + dx), Y(a.despeje)], [X(a.volDel + a.ejes - dx), Y(a.despeje)]];
+      },
+      pos: (a) => [X(a.volDel + a.ejes / 2), Y(a.despeje)],
+      empezar: (a) => ({ despeje: a.despeje }),
+      aplicar: (p, a, inicio) => cambiarDespeje(a, (SUELO - p.y) / ESCALA) },
+    { clave: 'ejes', nombre: 'Distancia entre ejes', eje: 'x',
+      linea: (a) => circulo(X(a.volDel + a.ejes), Y(diametro(a) / 2), diametro(a) / 2 * ESCALA),
+      pos: (a) => [X(a.volDel + a.ejes), Y(diametro(a) / 2)], valor: (p) => (p.x - EJE_FIJO) / ESCALA }
+  ],
+  'dibujo-frente': [
+    { clave: 'ancho', nombre: 'Ancho total', eje: 'x',
+      linea: (a) => [[CX_FRENTE + a.ancho / 2 * ESCALA, Y(a.despeje + 60)], [CX_FRENTE + a.ancho / 2 * ESCALA, Y(alturaHombros(a))]],
+      pos: (a) => [CX_FRENTE + a.ancho / 2 * ESCALA, Y(a.despeje + (alturaHombros(a) - a.despeje) * 0.4)],
+      valor: (p) => 2 * (p.x - CX_FRENTE) / ESCALA },
+    { clave: 'hombros', nombre: 'Hombros', eje: 'y', provisional: true,
+      linea: (a) => seccionFrente(a).slice(2, 10).map((q) => [CX_FRENTE - q[0] * ESCALA, Y(q[1])]),
+      pos: (a) => [CX_FRENTE - a.ancho / 2 * ESCALA, Y(alturaHombros(a))],
+      valor: (p, a) => ((SUELO - p.y) / ESCALA - a.despeje) / (a.alto - a.despeje) * 100 },
+    { clave: 'alto', nombre: 'Altura total', eje: 'y',
+      linea: (a) => { const m = seccionFrente(a).filter((q) => q[1] >= a.alto - 1); const x = m.length ? m[0][0] : a.ancho / 4;
+        return [[CX_FRENTE - x * ESCALA, Y(a.alto)], [CX_FRENTE + x * ESCALA, Y(a.alto)]]; },
+      pos: (a) => [CX_FRENTE, Y(a.alto)], valor: (p) => (SUELO - p.y) / ESCALA },
+    { clave: 'trocha', nombre: 'Entre ruedas delanteras', eje: 'x',
+      linea: (a) => { const ta = a.neumatico * ESCALA, D = diametro(a);
+        return rectangulo(CX_FRENTE + a.trocha / 2 * ESCALA - ta / 2, Y(D), ta, D * ESCALA); },
+      pos: (a) => [CX_FRENTE + a.trocha / 2 * ESCALA, Y(diametro(a) / 2)], valor: (p) => 2 * (p.x - CX_FRENTE) / ESCALA }
+  ],
+  'dibujo-superior': [
+    { clave: 'trochaTras', nombre: 'Entre ruedas traseras', eje: 'y',
+      linea: (a) => { const D = diametro(a), ta = a.neumatico * ESCALA;
+        return rectangulo(X(a.volDel + a.ejes - D / 2), CZ_SUPERIOR + a.trochaTras / 2 * ESCALA - ta / 2, D * ESCALA, ta); },
+      pos: (a) => [X(a.volDel + a.ejes), CZ_SUPERIOR + a.trochaTras / 2 * ESCALA],
+      valor: (p) => 2 * (p.y - CZ_SUPERIOR) / ESCALA },
+    { clave: 'narizAncho', nombre: 'Ancho de la nariz', eje: 'y', provisional: true,
+      linea: (a) => { const n = a.ancho / 2 * plantaAuto(a)(0) * ESCALA; return [[X(0), CZ_SUPERIOR - n], [X(0), CZ_SUPERIOR + n]]; },
+      pos: (a) => [X(0) + 6, CZ_SUPERIOR + a.ancho * a.narizAncho / 200 * ESCALA],
+      valor: (p, a) => 2 * (p.y - CZ_SUPERIOR) / ESCALA / a.ancho * 100 },
+    { clave: 'narizLargo', nombre: 'Curva de la nariz', eje: 'x', provisional: true,
+      linea: (a) => { const pl = plantaAuto(a), z = largoNariz(a), pts = [];
+        for (let k = 0; k <= 12; k++) { const x = z * k / 12; pts.push([X(x), CZ_SUPERIOR - a.ancho / 2 * pl(x) * ESCALA]); }
+        return pts; },
+      pos: (a) => [X(largoNariz(a)), CZ_SUPERIOR - a.ancho / 2 * ESCALA],
+      valor: (p) => (p.x - X(0)) / ESCALA },
+    { clave: 'caderas', nombre: 'Caderas', eje: 'y', provisional: true,
+      linea: (a) => { const pl = plantaAuto(a), e = a.volDel + a.ejes, z = 0.9 * diametro(a), fin = a.volDel + a.ejes + a.volTras, pts = [];
+        for (let k = 0; k <= 16; k++) { const x = Math.min(fin, e - z * 1.4 + z * 2.8 * k / 16); pts.push([X(x), CZ_SUPERIOR - a.ancho / 2 * pl(x) * ESCALA]); }
+        return pts; },
+      pos: (a) => [X(a.volDel + a.ejes), CZ_SUPERIOR - a.ancho / 2 * ESCALA],
+      // Las caderas se abren y la cintura queda donde estaba: cambian el ancho total y el ensanche
+      empezar: (a) => ({ cintura: a.ancho * (1 - a.caderas / 100) }),
+      aplicar: (p, a, inicio) => {
+        const ancho = Math.min(2200, Math.max(1600, 2 * (CZ_SUPERIOR - p.y) / ESCALA));
+        const c = Math.min(10, Math.max(0, (1 - inicio.cintura / ancho) * 100));
+        a.caderas = Math.round(c);
+        a.ancho = Math.round((c >= 10 ? inicio.cintura / 0.9 : ancho) / 5) * 5;
+      } }
+  ]
+};
+
+// Altura libre al suelo: como una suspensión, sube o baja toda la carrocería.
+// El piso, el capó y el techo se mueven juntos; las ruedas quedan en el suelo.
+function cambiarDespeje(a, nuevo) {
+  const c = controlDe('despeje'), alto = controlDe('alto');
+  let v = Math.min(c.max, Math.max(c.min, Math.round(nuevo / 5) * 5));
+  // la altura total también tiene límites: si los alcanza, el auto no sigue subiendo
+  v = Math.min(v, a.despeje + (alto.max - a.alto));
+  v = Math.max(v, a.despeje - (a.alto - alto.min));
+  const delta = v - a.despeje;
+  a.despeje = v;
+  a.alto += delta;
+  if (a.capo !== undefined) a.capo += delta;
+}
+
+const controlDe = (clave) => CONTROLES_PROPORCION.concat(CONTROLES_FRENTE).find((c) => c.clave === clave);
+let tiradoresActivos = true;   // en la prueba se apagan después de Revisar
+
+// Dibuja, encima del auto, las partes que se pueden tomar. Están invisibles
+// hasta que el mouse pasa por encima: ahí se pintan en el color de las medidas y aparece su nombre.
+function agregarTiradores(id) {
+  if (!tiradoresActivos || pantalla === 'inicio') return;
+  fijarOrigen(auto);
+  const svg = porId(id);
+  // k: cuántas unidades del dibujo mide un píxel de pantalla. Así la línea
+  // tiene el mismo grosor en pantalla aunque el dibujo se achique (por ejemplo, en un celular).
+  const ancho = svg.getBoundingClientRect().width;
+  const k = ancho > 0 ? Math.max(1, svg.viewBox.baseVal.width / ancho) : 1;
+  const piezas = TIRADORES[id].map((d, i) => {
+    if ((d.provisional || d.soloLibre) && pantalla === 'prueba') return '';
+    const forma = d.linea(auto);
+    let trazo, cerrado = false;
+    if (forma.circulo) {
+      const [cx, cy, r] = forma.circulo;
+      trazo = `M${fijo(cx - r)} ${fijo(cy)}a${fijo(r)} ${fijo(r)} 0 1 0 ${fijo(2 * r)} 0a${fijo(r)} ${fijo(r)} 0 1 0 ${fijo(-2 * r)} 0`;
+      cerrado = true;
+    } else {
+      trazo = 'M' + forma.map((q) => fijo(q[0]) + ' ' + fijo(q[1])).join(' L');
+      cerrado = forma.length === 5 && forma[0][0] === forma[4][0] && forma[0][1] === forma[4][1];
+    }
+    return `<g class="tirador-g eje-${d.eje}${cerrado ? ' cerrado' : ''}" data-tirador="${i}" tabindex="0" role="slider" aria-label="${d.nombre}" style="--k:${fijo(k)}">` +
+      `<title>${d.nombre}</title>` +
+      `<path class="linea-toque" d="${trazo}" style="stroke-width:${fijo(20 * k)}px"></path>` +
+      `<path class="linea-visible" d="${trazo}" style="stroke-width:${fijo(4 * k)}px"></path></g>`;
+  });
+  // Las ruedas (formas cerradas) van debajo; las líneas encima, para que no las tapen
+  const h = piezas.filter((s) => s.includes(' cerrado"')).concat(piezas.filter((s) => !s.includes(' cerrado"'))).join('');
+  svg.insertAdjacentHTML('beforeend', h);
+}
+
+// Cambia una medida respetando el rango y el paso de su slider
+function ponerMedida(d, v) {
+  const c = controlDe(d.clave), paso = c.paso || 5;
+  auto[d.clave] = Math.min(c.max, Math.max(c.min, Math.round(v / paso) * paso));
+  actualizar();
+}
+
+// Arrastre con mouse, dedo o lápiz, y también con las flechas del teclado
+function activarTiradores(id) {
+  const svg = porId(id);
+  let activo = null, inicio = null, desde = null, base = null, valorInicial = 0;
+
+  // Etiqueta con el nombre de la parte. Vive fuera del dibujo, así no se borra
+  // cada vez que el auto se vuelve a dibujar y su animación queda pareja.
+  const etiqueta = document.createElement('div');
+  etiqueta.className = 'etiqueta-parte';
+  etiqueta.setAttribute('aria-hidden', 'true');
+  svg.parentElement.appendChild(etiqueta);
+  // Capa con la línea resaltada: un SVG aparte, con la misma escala que el dibujo
+  const capa = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  capa.setAttribute('class', 'capa-resalte');
+  capa.setAttribute('viewBox', svg.getAttribute('viewBox'));
+  capa.setAttribute('aria-hidden', 'true');
+  const resalte = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  capa.appendChild(resalte);
+  svg.parentElement.appendChild(capa);
+  const colocarCapa = () => {
+    const r = svg.getBoundingClientRect(), c = caja();
+    Object.assign(capa.style, { left: (r.left - c.left) + 'px', top: (r.top - c.top) + 'px', width: r.width + 'px', height: r.height + 'px' });
+  };
+  // Copia el trazo de la parte i (recién dibujada) a la capa
+  const copiarTrazo = (i) => {
+    const original = svg.querySelector(`[data-tirador="${i}"] .linea-visible`);
+    if (!original) return;
+    resalte.setAttribute('d', original.getAttribute('d'));
+    resalte.style.strokeWidth = original.style.strokeWidth;
+  };
+
+  let mostrada = null;     // índice de la parte cuyo nombre se ve
+  let silenciada = null;   // parte recién movida: su nombre no vuelve hasta salir de ella
+  let reloj = null;
+  const caja = () => svg.parentElement.getBoundingClientRect();
+  const ubicar = (cx, cy) => {
+    const c = caja();
+    etiqueta.style.left = (cx - c.left) + 'px';
+    etiqueta.style.top = (cy - c.top) + 'px';
+  };
+  const mostrar = (i, cx, cy) => {
+    clearTimeout(reloj);
+    etiqueta.textContent = TIRADORES[id][i].nombre;
+    ubicar(cx, cy);
+    etiqueta.classList.add('visible');
+    colocarCapa();
+    copiarTrazo(i);
+    capa.classList.add('visible');
+    mostrada = i;
+  };
+  const ocultar = () => {
+    etiqueta.classList.remove('visible');
+    capa.classList.remove('visible');
+    mostrada = null;
+  };
+  const indiceBajo = (e) => {
+    const g = e.target.closest && e.target.closest('.tirador-g');
+    return g ? Number(g.dataset.tirador) : null;
+  };
+
+  // Pasar el mouse: aparece el nombre de la parte que está debajo
+  svg.addEventListener('pointermove', (e) => {
+    if (activo !== null) return;
+    const i = indiceBajo(e);
+    if (i !== silenciada) silenciada = null;           // salió de la parte recién movida
+    if (i === null || i === silenciada) { if (mostrada !== null) ocultar(); return; }
+    if (i !== mostrada) mostrar(i, e.clientX, e.clientY);
+    else ubicar(e.clientX, e.clientY);
+  });
+  svg.addEventListener('pointerleave', () => { if (activo === null) { silenciada = null; ocultar(); } });
+  const punto = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const marcar = (i) => {
+    const g = svg.querySelector(`[data-tirador="${i}"]`);
+    if (g) g.classList.add('activo');
+    return g;
+  };
+
+  svg.addEventListener('pointerdown', (e) => {
+    const g = e.target.closest('.tirador-g');
+    if (!g) return;
+    activo = Number(g.dataset.tirador);
+    const d = TIRADORES[id][activo];
+    fijarOrigen(auto);
+    inicio = d.empezar ? d.empezar(auto) : null;
+    mostrar(activo, e.clientX, e.clientY);
+    desde = punto(e);              // dónde se tomó la línea
+    base = d.pos(auto);            // dónde estaba la parte en ese momento
+    valorInicial = auto[d.clave];
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (activo === null) return;
+    fijarOrigen(auto);
+    const d = TIRADORES[id][activo], q = punto(e);
+    // La parte se corre lo mismo que se corrió el puntero desde que se tomó
+    const destino = { x: base[0] + (q.x - desde.x), y: base[1] + (q.y - desde.y) };
+    if (d.aplicar) { d.aplicar(destino, auto, inicio); actualizar(); }
+    // La medida cambia lo mismo que cambiaría si se moviera el punto de referencia
+    else ponerMedida(d, valorInicial + d.valor(destino, auto) - d.valor({ x: base[0], y: base[1] }, auto));
+    marcar(activo);
+    copiarTrazo(activo);           // la línea resaltada sigue a la parte mientras se mueve
+    ubicar(e.clientX, e.clientY);
+  });
+  // Al soltar: el nombre se desvanece aunque el mouse siga encima de la parte
+  const soltar = () => {
+    if (activo === null) return;
+    silenciada = activo;
+    activo = null;
+    ocultar();
+  };
+  svg.addEventListener('pointerup', soltar);
+  svg.addEventListener('pointercancel', soltar);
+
+  svg.addEventListener('keydown', (e) => {
+    const g = e.target.closest && e.target.closest('.tirador-g');
+    if (!g) return;
+    const i = Number(g.dataset.tirador), d = TIRADORES[id][i];
+    const teclas = d.eje === 'x' ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 };
+    if (!(e.key in teclas)) return;
+    e.preventDefault();
+    fijarOrigen(auto);
+    const [x, y] = d.pos(auto), paso = (e.shiftKey ? 6 : 1.25) * teclas[e.key];
+    const destino = d.eje === 'x' ? { x: x + paso, y } : { x, y: y + paso };
+    if (d.aplicar) { d.aplicar(destino, auto, d.empezar(auto)); actualizar(); }
+    else ponerMedida(d, auto[d.clave] + d.valor(destino, auto) - d.valor({ x, y }, auto));
+    const nuevo = svg.querySelector(`[data-tirador="${i}"]`);
+    if (nuevo) {
+      nuevo.focus();
+      const r = nuevo.getBoundingClientRect();
+      mostrar(i, r.left + r.width / 2, r.top);
+      reloj = setTimeout(ocultar, 900);
+    }
+  });
+}
+
+// 13) PANTALLAS: inicio, modo libre y modo prueba ----------------------
+// La pantalla se elige con la parte de la dirección que va después de #
+// (#libre o #prueba). Así funcionan los botones Atrás y Adelante del navegador.
+let pantalla = 'inicio';
+let guardadoLibre = null;   // el auto del modo libre, para recuperarlo al volver
+
+// Pantalla que pide la dirección (#libre, #prueba o nada = inicio)
+const pantallaDeDireccion = () => (location.hash === '#libre' ? 'libre' : location.hash === '#prueba' ? 'prueba' : 'inicio');
+
+// Cambia de pantalla con JavaScript. La dirección se actualiza solo si el navegador
+// lo permite: dentro de un marco protegido (como el visor de Claude) no se puede,
+// y por eso la app no depende de ella para moverse.
+function irA(nombre) {
+  try {
+    if (/^https?:$/.test(location.protocol)) {
+      history.pushState({ pantalla: nombre }, '', nombre === 'inicio' ? location.pathname + location.search : '#' + nombre);
+    }
+  } catch (e) { /* sin historial: no importa */ }
+  mostrarPantalla(nombre);
+}
+
+function mostrarPantalla(pedida) {
+  const nueva = typeof pedida === 'string' ? pedida : pantallaDeDireccion();
+  if (pantalla === 'libre') guardadoLibre = { tipo, auto: { ...auto } };
+  pantalla = nueva;
+  document.body.dataset.pantalla = pantalla;
+  document.body.dataset.fase = '';
+
+  if (pantalla === 'libre') {
+    if (guardadoLibre) { tipo = guardadoLibre.tipo; auto = { ...guardadoLibre.auto }; }
+    else cargarTipologia('sedan');
+    bloquearControles(false);
+    actualizar();
+  }
+  if (pantalla === 'prueba') iniciarPrueba(); else igualarReferencia();
+  window.scrollTo(0, 0);
+}
+
+// PORTADA --------------------------------------------------------------
+// Como en KernType, la figura grande del centro se puede ajustar: el punto
+// naranja mueve el eje trasero y cambia la distancia entre ejes.
+// Mientras nadie la toque, la silueta va pasando por las cuatro tipologías.
+const portada = { lista: [], indice: 0, tipo: 'sedan', auto: null, marco: null, reloj: null, quieta: false };
+
+function dibujarPortada() {
+  acotarHitos(portada.auto);
+  const a = portada.auto, D = diametro(a), largo = a.volDel + a.ejes + a.volTras;
+  const svg = porId('portada-auto');
+  dibujarPerfil(false, a, portada.tipo, 'portada-auto');
+
+  // El marco (viewBox) se fija al elegir el auto, para que no salte al arrastrar
+  if (!portada.marco) {
+    const margen = 26;
+    portada.largoBase = largo;
+    portada.marco = [X(0) - margen, Y(a.alto) - margen, largo * ESCALA + 2 * margen, a.alto * ESCALA + 2 * margen];
+  }
+  // Mismo tamaño de marco; solo se corre para que el auto siga centrado
+  const corrido = portada.marco.slice();
+  corrido[0] += (largo - portada.largoBase) * ESCALA / 2;
+  svg.setAttribute('viewBox', corrido.map(fijo).join(' '));
+
+  const techo = fijo(Y(a.alto)), x1 = fijo(X(a.volDel)), x2 = fijo(X(a.volDel + a.ejes));
+  const fondo = `<line class="linea-guia" x1="-9999" x2="9999" y1="${techo}" y2="${techo}"></line>` +
+    `<line class="linea-guia" x1="-9999" x2="9999" y1="${SUELO}" y2="${SUELO}"></line>` +
+    `<rect class="franja" x="${x1}" y="${techo}" width="${fijo(X(a.volDel + a.ejes) - X(a.volDel))}" height="${fijo(SUELO - Y(a.alto))}"></rect>`;
+  const punto = `<circle class="tirador" id="portada-tirador" tabindex="0" role="slider" aria-label="Distancia entre ejes"` +
+    ` aria-valuetext="${dos(a.ejes / D)} ruedas" cx="${x2}" cy="${fijo(Y(D / 2))}" r="${fijo(D * ESCALA * 0.16)}"></circle>`;
+  svg.innerHTML = fondo + svg.innerHTML + punto;
+  porId('portada-ejes').textContent = `${dos(a.ejes / D)} ruedas · ${mm(a.ejes)}`;
+}
+
+// Muestra uno de los autos reales de la base
+function ponerAutoPortada(indice) {
+  portada.indice = indice;
+  const r = portada.lista[indice], ficha = DISENO[r.id];
+  portada.tipo = r.tipo;
+  portada.auto = autoDesdeBase(r);
+  portada.marco = null;
+  dibujarPortada();
+  porId('portada-modelo').textContent = `${r.modelo} (${ficha.generacion})`;
+  const dis = porId('portada-disenador');
+  dis.textContent = ficha.disenador || 'Sin dato verificado';
+  dis.classList.toggle('sin-dato', !ficha.disenador);
+  porId('portada-anio').textContent = ficha.anio;
+  porId('portada-auto').setAttribute('aria-label', `Silueta del ${r.modelo} en vista lateral`);
+}
+
+function siguienteAutoPortada(animar) {
+  const sig = (portada.indice + 1) % portada.lista.length;
+  const svg = porId('portada-auto');
+  if (!animar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ponerAutoPortada(sig); return; }
+  svg.classList.add('cambiando');
+  setTimeout(() => { ponerAutoPortada(sig); svg.classList.remove('cambiando'); }, 350);
+}
+
+function detenerCiclo() {
+  portada.quieta = true;
+  clearInterval(portada.reloj);
+}
+
+function iniciarPortada() {
+  // Solo los autos con silueta trazada en foto: así la portada muestra su forma real
+  portada.lista = mezclar(AUTOS_PRUEBA.filter((r) => SILUETAS.autos[r.id]));
+  ponerAutoPortada(0);
+  portada.reloj = setInterval(() => {
+    if (!portada.quieta && pantalla === 'inicio' && !document.hidden) siguienteAutoPortada(true);
+  }, 8000);   // cada 8 segundos
+
+  porId('portada-modelo').addEventListener('click', () => { detenerCiclo(); siguienteAutoPortada(false); });
+
+  // Arrastrar el punto: se convierte la posición del puntero a mm del auto
+  const svg = porId('portada-auto');
+  let arrastrando = false;
+  const mover = (e) => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const ejes = (p.x - EJE_FIJO) / ESCALA;
+    portada.auto.ejes = Math.min(3400, Math.max(2200, ejes));
+    dibujarPortada();
+  };
+  svg.addEventListener('pointerdown', (e) => {
+    if (!e.target.classList.contains('tirador')) return;
+    detenerCiclo();
+    arrastrando = true;
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', (e) => { if (arrastrando) mover(e); });
+  svg.addEventListener('pointerup', () => { arrastrando = false; });
+  svg.addEventListener('pointercancel', () => { arrastrando = false; });
+  // Con teclado: flechas izquierda y derecha (con Shift, pasos más largos)
+  svg.addEventListener('keydown', (e) => {
+    if (!e.target.classList.contains('tirador') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    detenerCiclo();
+    const paso = (e.shiftKey ? 50 : 10) * (e.key === 'ArrowRight' ? 1 : -1);
+    portada.auto.ejes = Math.min(3400, Math.max(2200, portada.auto.ejes + paso));
+    dibujarPortada();
+    porId('portada-tirador').focus();
+    e.preventDefault();
+  });
+}
+
+// 14) MODO PRUEBA -----------------------------------------------------
+// En cada ronda se elige un auto real. El estudiante parte de un auto
+// desordenado y debe reproducir a ojo las proporciones del auto real.
+
+const RONDAS = 5;
+const TOLERANCIA = 0.15;   // a un 15 % de diferencia, la medida ya no suma puntos
+const MEDIDAS_PRUEBA = [
+  { clave: 'ejes', nombre: 'Distancia entre ejes' },
+  { clave: 'volDel', nombre: 'Voladizo delantero' },
+  { clave: 'volTras', nombre: 'Voladizo trasero' },
+  { clave: 'alto', nombre: 'Altura total' }
+];   // la prueba es solo de perfil: el ancho y las distancias entre ruedas no se evalúan
+const prueba = { autos: [], ronda: 0, meta: null, puntajes: [] };
+
+// Mezcla una lista al azar (algoritmo de Fisher-Yates)
+function mezclar(lista) {
+  const l = lista.slice();
+  for (let i = l.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [l[i], l[j]] = [l[j], l[i]];
+  }
+  return l;
+}
+
+// Convierte un auto de la base en un auto que la app sabe dibujar
+function autoDesdeBase(r) {
+  const t = TIPOLOGIAS[r.tipo];
+  const a = {
+    llanta: r.llanta, neumatico: r.neumatico, perfil: r.perfil, despeje: r.despeje ?? t.despeje,
+    ejes: r.ejes, volDel: r.volDel, volTras: r.volTras, alto: r.alto,
+    ancho: r.ancho, trocha: r.trocha, trochaTras: r.trochaTras,
+    narizAncho: 62, hombros: 50, techo: 74, caderas: 3,
+    // Silueta propia, si este auto se trazó en una foto
+    silueta: SILUETAS.autos[r.id] ? r.id : null
+  };
+  a.narizLargo = reglaNariz(a);
+  hitosDePartida(a, r.tipo);
+  return a;
+}
+
+function bloquearControles(bloquear) {
+  document.querySelectorAll('.panel input[type="range"]').forEach((s) => { s.disabled = bloquear; });
+  tiradoresActivos = !bloquear;
+  if (pantalla !== 'inicio') actualizar();
+}
+
+function iniciarPrueba() {
+  prueba.autos = mezclar(AUTOS_PRUEBA).slice(0, RONDAS);
+  prueba.ronda = 0;
+  prueba.puntajes = [];
+  document.body.dataset.fase = '';
+  cargarRonda();
+  window.scrollTo(0, 0);
+}
+
+function cargarRonda() {
+  const r = prueba.autos[prueba.ronda];
+  prueba.meta = autoDesdeBase(r);
+  tipo = r.tipo;
+
+  // El estudiante parte del mismo auto, pero con cada medida corrida
+  // entre un 8 % y un 22 % hacia arriba o hacia abajo.
+  auto = { ...prueba.meta };
+  const controles = CONTROLES_PROPORCION.concat(CONTROLES_FRENTE);
+  MEDIDAS_PRUEBA.forEach((m) => {
+    const c = controles.find((x) => x.clave === m.clave), paso = c.paso || 5;
+    const signo = Math.random() < 0.5 ? -1 : 1;
+    let v = prueba.meta[m.clave] * (1 + signo * (0.08 + Math.random() * 0.14));
+    if (v < c.min || v > c.max) v = prueba.meta[m.clave] * (1 - signo * (0.08 + Math.random() * 0.14));
+    auto[m.clave] = Math.min(c.max, Math.max(c.min, Math.round(v / paso) * paso));
+  });
+
+  document.body.dataset.fase = 'jugando';
+  porId('prueba-ronda').textContent = `Ronda ${prueba.ronda + 1} de ${RONDAS} · ${TIPOLOGIAS[tipo].nombre}`;
+  porId('titulo-prueba').textContent = 'Reproduce las proporciones de este auto real';
+  porId('prueba-instruccion').textContent = 'La referencia es el perfil de un auto real, dibujado a la misma escala que tu auto y con la misma rueda. ' +
+    'Ajusta los voladizos, la distancia entre ejes y la altura hasta que tu perfil sea igual. Cuando creas que está listo, presiona Revisar.';
+  porId('revision').hidden = true;
+  porId('revision').innerHTML = '';
+  porId('revisar').hidden = false;
+  porId('siguiente').hidden = true;
+  bloquearControles(false);
+  dibujarReferencia(false);
+  actualizar();
+}
+
+// La referencia y el perfil del estudiante usan la misma escala en pantalla:
+// el dibujo de referencia toma exactamente el ancho del perfil del estudiante.
+function igualarReferencia() {
+  const ref = porId('ref-perfil'), propio = porId('dibujo-perfil');
+  ref.style.width = ''; propio.style.width = '';          // vuelve al ancho natural
+  if (pantalla !== 'prueba') return;
+  // Los dos dibujos toman el ancho del más angosto: así se ven exactamente del mismo tamaño
+  const ancho = Math.min(ref.getBoundingClientRect().width, propio.getBoundingClientRect().width);
+  if (ancho > 0) { ref.style.width = ancho + 'px'; propio.style.width = ancho + 'px'; }
+}
+
+function dibujarReferencia(conMedidas) {
+  acotarHitos(prueba.meta);
+  dibujarPerfil(conMedidas, prueba.meta, tipo, 'ref-perfil');
+  igualarReferencia();
+  dibujarFrente(conMedidas, prueba.meta, 'ref-frente');
+}
+
+// Puntaje de una medida: 100 si es igual al auto real, 0 si se aleja un 15 % o más
+const puntajeMedida = (tuyo, real) => Math.max(0, 100 * (1 - Math.abs(tuyo - real) / real / TOLERANCIA));
+
+function revisarRonda() {
+  const r = prueba.autos[prueba.ronda], meta = prueba.meta, D = diametro(meta);
+  const filas = MEDIDAS_PRUEBA.map((m) => {
+    const p = puntajeMedida(auto[m.clave], meta[m.clave]);
+    const dif = (auto[m.clave] - meta[m.clave]) / meta[m.clave] * 100;
+    return { ...m, tuyo: auto[m.clave] / D, real: meta[m.clave] / D, dif, p };
+  });
+  const total = Math.round(filas.reduce((s, f) => s + f.p, 0) / filas.length);
+  prueba.puntajes[prueba.ronda] = { modelo: r.modelo, tipo: TIPOLOGIAS[r.tipo].nombre, total, adivino: null };
+  const pregunta = total >= PUNTAJE_PREGUNTA;   // con 75 o más se pregunta qué auto era
+
+  const signo = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1).replace('.', ',') + ' %';
+  porId('revision').innerHTML =
+    `<h3>Revisión</h3>` +
+    `<div class="puntaje-grande">${total} / 100</div>` +
+    `<p class="auto-real" id="auto-real">${pregunta ? 'Responde en la ventana qué auto crees que era.' : textoAutoReal(r)}</p>` +
+    `<table class="tabla-puntaje"><thead><tr><th>Medida</th><th>Tuya</th><th>Real</th><th>Diferencia</th><th>Puntos</th></tr></thead><tbody>` +
+    filas.map((f) => `<tr><td>${f.nombre}</td><td>${dos(f.tuyo)}</td><td>${dos(f.real)}</td><td>${signo(f.dif)}</td><td>${Math.round(f.p)}</td></tr>`).join('') +
+    `</tbody></table><p>Las medidas están en ruedas. Ahora la referencia muestra sus medidas, para que compares.</p>`;
+  porId('revision').hidden = false;
+  dibujarReferencia(true);
+  bloquearControles(true);
+  porId('revisar').hidden = true;
+  porId('siguiente').hidden = false;
+  porId('siguiente').textContent = prueba.ronda + 1 < RONDAS ? 'Siguiente ronda' : 'Ver resultado final';
+  porId('revision').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (pregunta) abrirPreguntaAuto(r, total);
+}
+
+const textoAutoReal = (r) => `El auto era un <b>${r.modelo}</b> (${r.version}), con neumáticos ${r.neumatico}/${r.perfil} R${r.llanta}.`;
+
+// ---- Ventana "¿qué auto era?" ----
+const PUNTAJE_PREGUNTA = 75;
+const nombreOpcion = (r) => `${r.modelo} (${DISENO[r.id].generacion})`;
+
+// Cuatro opciones: la correcta y tres autos distintos, de la misma tipología si hay suficientes
+function opcionesAuto(r) {
+  const mismos = mezclar(AUTOS_PRUEBA.filter((x) => x.id !== r.id && x.tipo === r.tipo));
+  const otros = mezclar(AUTOS_PRUEBA.filter((x) => x.id !== r.id && x.tipo !== r.tipo));
+  return mezclar([r].concat(mismos.concat(otros).slice(0, 3)));
+}
+
+function abrirPreguntaAuto(r, total) {
+  const fondo = porId('ventana-auto'), caja = porId('opciones-auto');
+  porId('ventana-puntaje').textContent = `Obtuviste ${total} de 100 puntos en esta ronda.`;
+  porId('ventana-resultado').textContent = '';
+  porId('ventana-continuar').hidden = true;
+  caja.innerHTML = '';
+  opcionesAuto(r).forEach((x) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = nombreOpcion(x);
+    b.dataset.correcta = String(x.id === r.id);
+    b.addEventListener('click', () => responderAuto(b, r));
+    caja.appendChild(b);
+  });
+  fondo.hidden = false;
+  caja.querySelector('button').focus();
+}
+
+// Al responder: la correcta se tiñe de verde y las demás de rojo, con un difuminado
+function responderAuto(elegida, r) {
+  const botones = [...porId('opciones-auto').querySelectorAll('button')];
+  botones.forEach((b) => {
+    b.disabled = true;
+    b.classList.add(b.dataset.correcta === 'true' ? 'correcta' : 'incorrecta');
+  });
+  elegida.classList.add('elegida');
+  const acierto = elegida.dataset.correcta === 'true';
+  prueba.puntajes[prueba.ronda].adivino = acierto;
+  porId('ventana-resultado').innerHTML = acierto
+    ? '¡Correcto! Reconociste el auto por sus proporciones.'
+    : `No era ese. El auto era un <b>${nombreOpcion(r)}</b>.`;
+  const seguir = porId('ventana-continuar');
+  seguir.hidden = false;
+  seguir.focus();
+  porId('auto-real').innerHTML = textoAutoReal(r);
+}
+
+function cerrarPreguntaAuto() {
+  porId('ventana-auto').hidden = true;
+  porId('siguiente').focus();
+}
+
+function siguienteRonda() {
+  prueba.ronda += 1;
+  if (prueba.ronda < RONDAS) { cargarRonda(); window.scrollTo(0, 0); return; }
+  const promedio = Math.round(prueba.puntajes.reduce((s, x) => s + x.total, 0) / RONDAS);
+  porId('final-puntaje').textContent = `${promedio} / 100`;
+  const adivino = (x) => (x.adivino === null ? '—' : x.adivino ? 'Sí' : 'No');
+  porId('final-tabla').innerHTML = '<thead><tr><th>Ronda</th><th>Auto</th><th>Puntos</th><th>¿Lo reconoció?</th></tr></thead><tbody>' +
+    prueba.puntajes.map((x, i) => `<tr><td>${i + 1}</td><td style="text-align:left;font-family:var(--texto)">${x.modelo} · ${x.tipo}</td><td>${x.total}</td><td>${adivino(x)}</td></tr>`).join('') +
+    '</tbody>';
+  document.body.dataset.fase = 'final';
+  window.scrollTo(0, 0);
+}
+
+// 15) INICIO ---------------------------------------------------------
+crearInterfaz();
+cargarTipologia('sedan');
+iniciarPortada();
+window.addEventListener('hashchange', () => mostrarPantalla());
+window.addEventListener('popstate', () => mostrarPantalla());   // botones Atrás y Adelante
+// Todos los enlaces de navegación (#, #libre, #prueba) pasan por irA
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href="#"], a[href="#libre"], a[href="#prueba"]');
+  if (!a) return;
+  e.preventDefault();
+  irA(a.getAttribute('href') === '#' ? 'inicio' : a.getAttribute('href').slice(1));
+});
+mostrarPantalla();
+</script>
+
+
+</body></html>
